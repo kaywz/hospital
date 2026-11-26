@@ -1,0 +1,427 @@
+{
+  "usuarios": [
+    {
+      "usuario": "triagem",
+      "senha": "123",
+      "tipo": "triagem"
+    },
+    {
+      "usuario": "medico",
+      "senha": "123",
+      "tipo": "medico"
+    },
+    {
+      "usuario": "atendimento",
+      "senha": "123",
+      "tipo": "atendimento"
+    },
+    {
+      "id": 1792668832847,
+      "usuario": "kayyy",
+      "senha": "159",
+      "tipo": "triagem"
+    },
+    {
+      "id": 1792668862096,
+      "usuario": "kayyyyyy",
+      "senha": "159",
+      "tipo": "triagem"
+    }
+  ],
+  "pacientes": [
+    {
+      "id": 1792424049854,
+      "paciente": "kaillany",
+      "diagnostico": "",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "createdAt": "2026-10-19T15:34:09.855Z"
+    },
+    {
+      "id": 1792668997873,
+      "nome": "kayyyy",
+      "cpf": "555.555.555-55",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T11:36:37.873Z"
+    },
+    {
+      "id": 1792669633016,
+      "nome": "kayyy",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T11:47:13.016Z"
+    },
+    {
+      "id": 1792669771368,
+      "nome": "jjjjjjj",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T11:49:31.368Z"
+    },
+    {
+      "id": 1792670159312,
+      "nome": "llllla",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T11:55:59.312Z"
+    },
+    {
+      "id": 1792670404112,
+      "nome": "kaillany",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T12:00:04.112Z"
+    },
+    {
+      "id": 1792671163240,
+      "nome": "lat",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T12:12:43.240Z"
+    },
+    {
+      "id": 1792672143321,
+      "nome": "let",
+      "cpf": "222.222.222-22",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T12:29:03.321Z"
+    },
+    {
+      "id": 1794844777336,
+      "nome": "kjdgkjasgkgakjfghg",
+      "cpf": "213.111.111-11",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-11-16T15:59:37.336Z"
+    },
+    {
+      "id": 1795002673266,
+      "nome": "let netescola",
+      "cpf": "713.678.241-41",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-11-18T11:51:13.266Z"
+    },
+    {
+      "id": 1795694639222,
+      "nome": "eu",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-11-26T12:03:59.222Z"
+    },
+    {
+      "id": 1795696257102,
+      "nome": "eu",
+      "cpf": "123.123.123-12",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-11-26T12:30:57.102Z"
+    },
+    {
+      "id": 1795696600978,
+      "nome": "euu",
+      "cpf": "000.000.000-00",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-11-26T12:36:40.978Z"
+    }
+  ],
+  "triagens": [
+    {
+      "id": 1792670533519,
+      "nome": "kay",
+      "sintoma": "resfriado",
+      "temperatura": "36.5",
+      "alergia": "nenhuma",
+      "observacao": "",
+      "risco": "verde",
+      "status": "liberado",
+      "createdAt": "2026-10-22T12:02:13.519Z",
+      "liberadoEm": "2026-11-26T12:28:23.720Z"
+    },
+    {
+      "id": 1792672406377,
+      "nome": "let",
+      "sintoma": "avc",
+      "temperatura": "37",
+      "alergia": "nenhuma",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "liberado",
+      "createdAt": "2026-10-22T12:33:26.377Z",
+      "liberadoEm": "2026-10-22T12:42:44.650Z"
+    },
+    {
+      "id": 1795696684251,
+      "nome": "euu",
+      "idade": "45",
+      "sintoma": "dor_toracica",
+      "chegada": "ambulancia",
+      "inicio": "3",
+      "dor": "5",
+      "temperatura": "36.6",
+      "pressao": "120",
+      "frequencia": "80",
+      "respiratoria": "",
+      "saturacao": "98",
+      "alergia": "nao",
+      "medicamentos": "nem",
+      "condicoes": "nao",
+      "gestacao": "nao",
+      "observacao": "",
+      "sinais": [
+        "Dor torácica"
+      ],
+      "risco": "laranja",
+      "responsavel_nome": "",
+      "responsavel_parentesco": "",
+      "responsavel_telefone": "",
+      "status": "liberado",
+      "createdAt": "2026-11-26T12:38:04.251Z",
+      "liberadoEm": "2026-11-26T12:38:20.600Z"
+    }
+  ],
+  "consultas": [
+    {
+      "id": 1792670567008,
+      "paciente": "kay",
+      "diagnostico": "casa",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "createdAt": "2026-10-22T12:02:47.008Z"
+    },
+    {
+      "id": 1792670579279,
+      "paciente": "kay",
+      "diagnostico": "casa",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "createdAt": "2026-10-22T12:02:59.279Z"
+    },
+    {
+      "id": 1792672438832,
+      "paciente": "let",
+      "diagnostico": "burra ",
+      "medicacao": "Dipirona",
+      "obs": "fique em casa",
+      "createdAt": "2026-10-22T12:33:58.832Z"
+    },
+    {
+      "id": 1792672961803,
+      "paciente": "let",
+      "diagnostico": "casa",
+      "medicacao": "Ibuprofeno",
+      "obs": "",
+      "createdAt": "2026-10-22T12:42:41.803Z"
+    },
+    {
+      "id": 1795695692676,
+      "paciente": "kay",
+      "diagnostico": "",
+      "obs": "",
+      "createdAt": "2026-11-26T12:21:32.676Z"
+    },
+    {
+      "id": 1795696095302,
+      "paciente": "kay",
+      "diagnostico": "",
+      "medicacao": "vvvvvvv",
+      "obs": "",
+      "createdAt": "2026-11-26T12:28:15.302Z"
+    },
+    {
+      "id": 1795696696856,
+      "paciente": "euu",
+      "diagnostico": "casa",
+      "medicacao": "jjjjj",
+      "obs": "",
+      "createdAt": "2026-11-26T12:38:16.856Z"
+    }
+  ],
+  "chamadaTV": {
+    "id": 1795696622188,
+    "paciente": "euu",
+    "pacienteId": 1795696600978,
+    "localTipo": "TRIAGEM",
+    "localNumero": "10",
+    "chamadaEm": "2026-11-26T12:37:02.188Z"
+  },
+  "historicoChamadasTV": [
+    {
+      "id": 1795696622188,
+      "paciente": "euu",
+      "pacienteId": 1795696600978,
+      "localTipo": "TRIAGEM",
+      "localNumero": "10",
+      "chamadaEm": "2026-11-26T12:37:02.188Z"
+    },
+    {
+      "id": 1795696285912,
+      "paciente": "eu",
+      "pacienteId": 1795694639222,
+      "localTipo": "TRIAGEM",
+      "localNumero": "2",
+      "chamadaEm": "2026-11-26T12:31:25.912Z"
+    },
+    {
+      "id": 1795002684204,
+      "paciente": "let netescola",
+      "pacienteId": 1795002673266,
+      "localTipo": "TRIAGEM",
+      "localNumero": "8",
+      "chamadaEm": "2026-11-18T11:51:24.204Z"
+    },
+    {
+      "id": 1792672160857,
+      "paciente": "let",
+      "pacienteId": 1792672143321,
+      "localTipo": "TRIAGEM",
+      "localNumero": "10",
+      "chamadaEm": "2026-10-22T12:29:20.857Z"
+    },
+    {
+      "id": 1792672152234,
+      "paciente": "let",
+      "pacienteId": 1792672143321,
+      "localTipo": "TRIAGEM",
+      "localNumero": "3",
+      "chamadaEm": "2026-10-22T12:29:12.234Z"
+    }
+  ],
+  "estoque": [
+    {
+      "id": 1795694254056,
+      "nome": "vvvvvvv",
+      "quantidade": 1,
+      "unidade": "cápsulas",
+      "categoria": "Protetor Gástrico"
+    },
+    {
+      "id": 1795695836586,
+      "nome": "jjjjj",
+      "quantidade": 9,
+      "unidade": "comprimidos",
+      "categoria": "Analgésico/Antipirético"
+    }
+  ],
+  "historicoEntradas": [
+    {
+      "id": 1795696830705,
+      "tipo": "reposicao",
+      "nome": "vvvvvvv",
+      "qtd": 0,
+      "unidade": "cápsulas",
+      "hora": "09:40",
+      "responsavel": "Almoxarifado",
+      "createdAt": "2026-11-26T12:40:30.705Z"
+    },
+    {
+      "id": 1795696696856,
+      "tipo": "saida",
+      "nome": "jjjjj",
+      "qtd": -1,
+      "unidade": "comprimidos",
+      "hora": "09:38",
+      "responsavel": "Consulta médica",
+      "createdAt": "2026-11-26T12:38:16.857Z"
+    },
+    {
+      "id": 1795696095302,
+      "tipo": "saida",
+      "nome": "vvvvvvv",
+      "qtd": -1,
+      "unidade": "cápsulas",
+      "hora": "09:28",
+      "responsavel": "Consulta médica",
+      "createdAt": "2026-11-26T12:28:15.313Z"
+    },
+    {
+      "id": 1795695836586,
+      "tipo": "entrada",
+      "nome": "jjjjj",
+      "qtd": 10,
+      "unidade": "comprimidos",
+      "hora": "09:23",
+      "responsavel": "Recepção / Atendimento",
+      "createdAt": "2026-11-26T12:23:56.600Z"
+    },
+    {
+      "id": 1795694254056,
+      "tipo": "entrada",
+      "nome": "vvvvvvv",
+      "qtd": 2,
+      "unidade": "cápsulas",
+      "hora": "08:57",
+      "responsavel": "Recepção / Atendimento",
+      "createdAt": "2026-11-26T11:57:34.056Z"
+    },
+    {
+      "id": 1795694204571,
+      "tipo": "reposicao",
+      "nome": "kkkkkk 6000",
+      "qtd": 10,
+      "unidade": "comprimidos",
+      "hora": "08:56",
+      "responsavel": "Almoxarifado",
+      "createdAt": "2026-11-26T11:56:44.571Z"
+    },
+    {
+      "id": 1795694111868,
+      "tipo": "reposicao",
+      "nome": "kkkkkk 6000",
+      "qtd": 7,
+      "unidade": "comprimidos",
+      "hora": "08:55",
+      "responsavel": "Almoxarifado",
+      "createdAt": "2026-11-26T11:55:11.868Z"
+    },
+    {
+      "id": 1795694045445,
+      "tipo": "reposicao",
+      "nome": "kkkkkk 6000",
+      "qtd": 10,
+      "unidade": "comprimidos",
+      "hora": "08:54",
+      "responsavel": "Almoxarifado",
+      "createdAt": "2026-11-26T11:54:05.445Z"
+    },
+    {
+      "id": 1795694040333,
+      "tipo": "entrada",
+      "nome": "kkkkkk 6000",
+      "qtd": 10,
+      "unidade": "comprimidos",
+      "hora": "08:54",
+      "responsavel": "Recepção / Atendimento",
+      "createdAt": "2026-11-26T11:54:00.333Z"
+    },
+    {
+      "id": 1795693884793,
+      "tipo": "reposicao",
+      "nome": "parecetamol",
+      "qtd": 12,
+      "unidade": "comprimidos",
+      "hora": "08:51",
+      "responsavel": "Almoxarifado",
+      "createdAt": "2026-11-26T11:51:24.793Z"
+    },
+    {
+      "id": 1795693865658,
+      "tipo": "entrada",
+      "nome": "parecetamol",
+      "qtd": 10,
+      "unidade": "comprimidos",
+      "hora": "08:51",
+      "responsavel": "Recepção / Atendimento",
+      "createdAt": "2026-11-26T11:51:05.668Z"
+    }
+  ]
+}

@@ -1,0 +1,5446 @@
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="container">
+<h2>Atendimento</h2>
+
+<input id="nome" placeholder="Nome">
+<input id="cpf" placeholder="CPF">
+
+<select id="tipo">
+  <option>Convenio</option>
+  <option>Particular</option>
+</select>
+
+<input type="file" id="foto">
+
+<button onclick="cadastrar()">Cadastrar</button>
+</div>
+
+<script>
+function cadastrar(){
+ fetch("http://localhost:3000/atendimento",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body: JSON.stringify({
+    nome: nome.value,
+    cpf: cpf.value,
+    tipo: tipo.value
+  
+  })
+ });
+  .then(res => res.json())
+
+  .then(data => {
+      alert("Paciente cadastrado com sucesso!");
+
+      // Vai para a tela de triagem
+      window.location.href = "triagem.html";
+  })
+
+  .catch(err => {
+      alert("Erro ao cadastrar o paciente.");
+      console.error(err);
+  });
+
+}
+
+
+
+
+triagem 
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Triagem</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="container">
+<h2>🏥 Triagem Hospitalar</h2>
+<input id="nome" placeholder="Nome">
+
+<select id="sintoma">
+
+<option value="">Selecione</option>
+<option value="dor_leve">Dor leve</option>
+<option value="resfriado">Resfriado</option>
+<option value="coriza">Coriza</option>
+<option value="tosse">Tosse</option>
+<option value="febre">Febre</option>
+<option value="vomito">Vômito</option>
+<option value="diarreia">Diarreia</option>
+<option value="falta_ar_moderada">Falta de ar moderada</option>
+<option value="falta_ar_grave">Falta de ar grave</option>
+<option value="infarto">Suspeita de infarto</option>
+<option value="avc">Suspeita de AVC</option>
+<option value="convulsao">Convulsão</option>
+<option value="hemorragia">Hemorragia</option>
+
+</select>
+
+<input
+  id="temp"
+  type="number"
+  placeholder="Temperatura"
+/>
+
+<input
+  id="alergia"
+  placeholder="Alergias"
+/>
+
+<textarea
+  id="observacao"
+  placeholder="Observações"
+></textarea>
+
+<div id="resultado"></div>
+
+<button onclick="salvar()">
+Salvar Triagem
+</button>
+
+</div>
+
+<script>
+
+function classificarRisco(sintoma, temperatura){
+
+  const vermelhos = [
+    "infarto",
+    "avc",
+    "convulsao",
+    "hemorragia",
+    "falta_ar_grave"
+  ];
+
+  const amarelos = [
+    "febre",
+    "vomito",
+    "diarreia",
+    "falta_ar_moderada"
+  ];
+
+  if (temperatura >= 39) {
+    return "vermelho";
+  }
+
+  if (vermelhos.includes(sintoma)) {
+    return "vermelho";
+  }
+
+  if (amarelos.includes(sintoma)) {
+    return "amarelo";
+  }
+
+  return "verde";
+}
+
+function salvar(){
+
+  const nome =
+    document.getElementById("nome").value;
+
+  const sintoma =
+    document.getElementById("sintoma").value;
+
+  const temperatura =
+    Number(document.getElementById("temp").value);
+
+  const alergia =
+    document.getElementById("alergia").value;
+
+  const observacao =
+    document.getElementById("observacao").value;
+
+  const risco =
+    classificarRisco(sintoma, temperatura);
+
+  fetch("http://localhost:3000/triagem", {
+
+    method:"POST",
+
+    headers:{
+      "Content-Type":"application/json"
+    },
+
+    body: JSON.stringify({
+
+      nome,
+      sintoma,
+      temperatura,
+      alergia,
+      observacao,
+      risco
+
+    })
+
+  })
+
+  .then(r => r.json())
+
+  .then(data => {
+
+    const resultado =
+      document.getElementById("resultado");
+
+    resultado.className = risco;
+
+    resultado.innerHTML =
+      "Classificação: " +
+      risco.toUpperCase();
+
+    alert("Triagem salva");
+
+  });
+
+}
+
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🩺 Painel Médico</h2>
+
+  <div id="triagens"></div>
+
+  <hr>
+
+  <h3>Consulta</h3>
+
+  <input id="paciente" placeholder="Paciente" readonly>
+
+  <input id="diagnostico" placeholder="Diagnóstico">
+
+  <select id="medicacao">
+    <option value="">Selecione a medicação</option>
+  </select>
+
+  <textarea id="obs" placeholder="Observações"></textarea>
+
+  <button onclick="salvar()">Salvar</button>
+
+</div>
+
+<script>
+
+let triagensCarregadas = [];
+
+function carregar() {
+  fetch("/triagens")
+    .then(r => r.json())
+    .then(data => {
+      triagensCarregadas = data;
+
+      const div = document.getElementById("triagens");
+      div.innerHTML = "";
+
+      data.forEach((t, index) => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${t.nome}</h3>
+
+            <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
+
+            <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
+
+            <p>
+              <span class="${t.risco}">
+                ${t.risco}
+              </span>
+            </p>
+
+            <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
+
+            <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
+
+            <button onclick="selecionar(${index})">
+              Atender
+            </button>
+          </div>
+        `;
+      });
+    });
+}
+
+function selecionar(index) {
+  const t = triagensCarregadas[index];
+
+  document.getElementById("paciente").value = t.nome;
+  document.getElementById("obs").value = t.observacao || "";
+
+  if (t.alergia && t.alergia !== "Nenhuma") {
+    alert("⚠️ Paciente possui alergia: " + t.alergia);
+  }
+}
+
+function carregarMedicacoes() {
+  fetch("/lista-medicacoes")
+    .then(r => r.json())
+    .then(data => {
+      const select = document.getElementById("medicacao");
+
+      select.innerHTML = `
+        <option value="">Selecione a medicação</option>
+      `;
+
+      data.forEach(med => {
+        const option = document.createElement("option");
+        option.value = med;
+        option.textContent = med;
+        select.appendChild(option);
+      });
+    });
+}
+
+function salvar() {
+  const paciente = document.getElementById("paciente").value;
+  const diagnostico = document.getElementById("diagnostico").value;
+  const medicacao = document.getElementById("medicacao").value;
+  const obs = document.getElementById("obs").value;
+
+  if (!paciente) {
+    alert("Selecione um paciente clicando em Atender.");
+    return;
+  }
+
+  if (!medicacao) {
+    alert("Selecione uma medicação.");
+    return;
+  }
+
+  fetch("/consulta", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      paciente,
+      diagnostico,
+      medicacao,
+      obs
+    })
+  })
+  .then(r => r.json())
+  .then(() => {
+    alert("Consulta salva");
+
+    document.getElementById("diagnostico").value = "";
+    document.getElementById("medicacao").value = "";
+    document.getElementById("obs").value = "";
+  });
+}
+
+carregar();
+carregarMedicacoes();
+
+</script>
+
+</body>
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🩺 Painel Médico</h2>
+
+  <div id="triagens"></div>
+
+  <hr>
+
+  <h3>Consulta</h3>
+
+  <input id="paciente" placeholder="Paciente" readonly>
+
+  <input id="diagnostico" placeholder="Diagnóstico">
+
+  <select id="medicacao">
+    <option value="">Selecione a medicação</option>
+  </select>
+
+  <textarea id="obs" placeholder="Observações"></textarea>
+
+  <button onclick="salvar()">Salvar Consulta</button>
+
+<div id="decisao" style="display:none">
+
+  <h3>Destino do paciente</h3>
+
+  <button onclick="internar()">
+    🏥 Internar
+  </button>
+
+  <button onclick="liberar()">
+    ✅ Liberar
+  </button>
+
+</div>
+
+<div id="voltar" style="display:none">
+
+  <button onclick="voltarMedico()">
+    ⬅ Voltar
+  </button>
+
+</div>
+
+
+<script>
+
+let triagensCarregadas = [];
+
+function carregar() {
+  fetch("/triagens")
+    .then(r => r.json())
+    .then(data => {
+      triagensCarregadas = data;
+
+      const div = document.getElementById("triagens");
+      div.innerHTML = "";
+
+      data.forEach((t, index) => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${t.nome}</h3>
+
+            <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
+
+            <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
+
+            <p>
+              <span class="${t.risco}">
+                ${t.risco}
+              </span>
+            </p>
+
+            <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
+
+            <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
+
+            <button onclick="selecionar(${index})">
+              Atender
+            </button>
+          </div>
+        `;
+      });
+    });
+}
+
+function selecionar(index) {
+  const t = triagensCarregadas[index];
+
+  document.getElementById("paciente").value = t.nome;
+  document.getElementById("obs").value = t.observacao || "";
+
+  if (t.alergia && t.alergia !== "Nenhuma") {
+    alert("⚠️ Paciente possui alergia: " + t.alergia);
+  }
+}
+
+function carregarMedicacoes() {
+  fetch("/lista-medicacoes")
+    .then(r => r.json())
+    .then(data => {
+      const select = document.getElementById("medicacao");
+
+      select.innerHTML = `
+        <option value="">Selecione a medicação</option>
+      `;
+
+      data.forEach(med => {
+        const option = document.createElement("option");
+        option.value = med;
+        option.textContent = med;
+        select.appendChild(option);
+      });
+    });
+}
+
+function salvar() {
+  const paciente = document.getElementById("paciente").value;
+  const diagnostico = document.getElementById("diagnostico").value;
+  const medicacao = document.getElementById("medicacao").value;
+  const obs = document.getElementById("obs").value;
+
+  if (!paciente) {
+    alert("Selecione um paciente clicando em Atender.");
+    return;
+  }
+
+  if (!medicacao) {
+    alert("Selecione uma medicação.");
+    return;
+  }
+
+  fetch("/consulta", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      paciente,
+      diagnostico,
+      medicacao,
+      obs
+    })
+  })
+  .then(() => {
+
+    alert("Consulta salva");
+
+    document.getElementById("decisao").style.display = "block";
+
+
+
+carregar();
+carregarMedicacoes();
+
+</script>
+
+</body>
+</html>
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+* {box-sizing: border-box; margin: 0;
+padding: 0; font-family: Arial, sans-serif; }
+
+body {
+    background-color: #5c4033;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.tv-container {
+    display: flex;
+    width: 95vw;
+    height: 90vh;
+    gap: 18px;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    width: 35%;
+    gap: 18px;
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    width: 65%;
+    gap: 18px;
+}
+
+.box {
+    background-color: aqua;
+    border: #5c4033;
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.box-title {
+    color: aliceblue;
+    font-size: 2.2vw;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+    margin-bottom: 12px;
+}
+
+/* Painel esquerdo - local (guiche ou consultorio) */
+
+.local-box {flex: 1;}
+.local-number {
+    color: red;
+    font-size: 9vw;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.local-type {
+    color: #555;
+    font-size: 1.8vw;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+
+/* historico */
+.history-box {
+    flex: 1;
+    justify-content: flex-start;
+    align-items: flex-start;
+}
+
+.history-box .box-title {font-size: 1.8vw; align-self: center;}
+#history-list {
+    list-style: none;
+    width: 100%;
+    color: red;
+    font-size: 1.5vw;
+    font-weight: bold;
+    text-align: left;
+}
+
+#history-list li {
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding-bottom: 5px;
+}
+
+/* painel direito - nome do paciente */
+.patient-box {flex: 3;}
+.patient-name {
+    color: red;
+    font-size: 6.5vw;
+    font-weight: bold;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+/* logo */
+.logo-box {flex: 1;}
+.logo-text {
+    color: pink;
+    font-size: 3.5vw;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* animacao de flesh quando chama */
+@keyframes flash {
+    0%, 100% {opacity: 1; }
+    50% { opacity: 0.3; }
+
+}
+
+.flash { animation: flash 0.5s ease 3;}
+
+    </style>
+    <title>tv</title>
+</head>
+<body>
+    <div class="tv-container">
+        <div class="left-panel">
+            <div class="box local-box">
+                <div class="box-title" id="local-tipo">GUICHE</div>
+                <div class="local-number" id="local-numero">--</div>
+            </div>
+
+            <div class="box history-box">
+                <div class="box-title">ultimas chamadas</div>
+                <ul id="history-list"> </ul>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="box patient-box">
+                <div class="box-title">paciente</div>
+                <div class="paciente-name" id="paciente-name".aguardando></div>
+            </div>
+            <div class="box logo-box">
+                <div class="logo-text"> 🤖 sistema hospitalar</div>
+            </div>
+        </div>
+    </div>
+    <script>
+let ultmold = null;
+
+// funçao criada para busca a chamada atual e o historia da tv em tempo real.
+function atualizar() {
+    fetch("/tv/chamada")
+    .then(r => r.json())
+    .then(data => {
+        const chamada = data.chamada;
+        const historico = data.historico || [];
+        if (chamada) {
+            document.getElementById("local-tipo").innerText = chamada.localTipo || "GUICHE";
+            document.getElementById("local-numero").innerText = chamada.localNumero || "--";
+            document.getElementById("patient-name").innerText = chamada.paciente || "AGUARDANDO...";
+
+            //Flash visual quando há chamada nova
+            if (chamada.id !== ultimoID) {
+                ultimoID =chamada.id;
+                const pacienteBox = document.querySelector(".patient-box");
+                pacienteBox.classList.remove("flash");
+                void pacienteBox.offsetWidth; // reflow
+                pacienteBox.classList.add("flash");
+            }
+        }
+
+// historico
+const list = document.getElementById("history-list");
+list.innerHTML = "";
+historico.slice(0, 4).forEach(h => {
+    const li = document.createElement("li");
+    const tipo = h.localTipo ? h.localTipo.substring(0,4) : "GUIC";
+    li.innerText = `${tipo}. ${h.localNumero} - ${h.paciente}`;
+    list.appendChild(li);
+});
+    
+})
+.catch(err => console.log("erro ao buscar chamada:", err));
+}
+
+// Polling a cada 2 segundos
+atualizar();
+setInterval(atualizar, 2000);
+
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Atendimento</h2>
+
+<input id="nome" placeholder="Nome">
+
+<input id="cpf" placeholder="CPF">
+
+<select id="tipo">
+  <option value="Convenio">Convenio</option>
+  <option value="Particular">Particular</option>
+</select>
+
+<input type="file" id="foto">
+
+<button onclick="cadastrar()">Cadastrar</button>
+
+</div>
+
+
+<script>
+
+function cadastrar(){
+
+ fetch("http://localhost:3000/atendimento",{
+
+  method:"POST",
+
+  headers:{
+    "Content-Type":"application/json"
+  },
+
+  body: JSON.stringify({
+
+    nome: document.getElementById("nome").value,
+
+    cpf: document.getElementById("cpf").value,
+
+    tipo: document.getElementById("tipo").value
+
+  })
+
+ })
+
+ .then(res => res.json())
+
+ .then(data => {
+
+    alert("Paciente cadastrado com sucesso!");
+
+    // envia para a página de triagem
+    window.location.href = "triagem.html";
+
+ })
+
+ .catch(err => {
+
+    console.error(err);
+
+    alert("Erro ao cadastrar o paciente.");
+
+ });
+
+}
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style2.css">
+</head>
+
+<div class="container">
+  <div class="logo">
+    <div class="cross"></div>
+/<input id="senha" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<script>
+function login() {
+  fetch("http://localhost:3000/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      usuario: usuario.value,
+      senha: senha.value
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if(data.tipo === "triagem") location.href = "triagem.html";
+    if(data.tipo === "medico") location.href = "medico.html";
+    if(data.tipo === "atendimento") location.href = "atendimento.html";
+  });
+}
+</script>
+</body>
+</html>div>
+  
+  <h2>🏥 Hospital Santos da Isabel</h2>
+  <input id="usuario" placeholder="Usuário">
+  
+
+
+
+
+
+
+
+
+  <!DOCTYPE html>
+<html>
+
+<head>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h2>🩺 Painel Médico</h2>
+
+
+<div id="triagens"></div>
+
+
+<hr>
+
+
+<h3>Consulta</h3>
+
+
+
+<input id="paciente" placeholder="Paciente" readonly>
+
+
+<input id="diagnostico" placeholder="Diagnóstico">
+
+
+
+<select id="medicacao">
+
+<option value="">
+Selecione a medicação
+</option>
+
+</select>
+
+
+
+<textarea id="obs" placeholder="Observações"></textarea>
+
+
+
+<button onclick="salvar()">
+Salvar Consulta
+</button>
+
+
+
+
+
+<div id="decisao" style="display:none">
+
+
+<h3>Destino do paciente</h3>
+
+
+<button onclick="internar()">
+
+🏥 Internar
+
+</button>
+
+
+
+<button onclick="liberar()">
+
+✅ Liberar
+
+</button>
+
+
+
+</div>
+
+
+
+
+
+<div id="voltar" style="display:none">
+
+
+<button onclick="voltarMedico()">
+
+⬅ Voltar
+
+</button>
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+<script>
+
+
+let triagensCarregadas=[];
+
+
+
+
+
+function carregar(){
+
+
+fetch("/triagens")
+
+
+.then(r=>r.json())
+
+
+.then(data=>{
+
+
+triagensCarregadas=[];
+
+
+const div=document.getElementById("triagens");
+
+
+div.innerHTML="";
+
+
+
+
+data.forEach((t)=>{
+
+
+
+if(
+t.status==="liberado" ||
+t.status==="internado"
+){
+
+return;
+
+}
+
+
+
+const index =
+triagensCarregadas.length;
+
+
+
+triagensCarregadas.push(t);
+
+
+
+
+
+div.innerHTML += `
+
+
+<div class="card">
+
+
+<h3>${t.nome}</h3>
+
+
+<p>
+
+<b>Sintoma:</b>
+
+${t.sintoma || t.sintomas || "Não informado"}
+
+</p>
+
+
+
+<p>
+
+<b>Temperatura:</b>
+
+${t.temperatura || t.temp || "Não informada"} °C
+
+</p>
+
+
+
+<p>
+
+<span class="${t.risco}">
+
+${t.risco}
+
+</span>
+
+
+</p>
+
+
+
+<p>
+
+<b>Alergia:</b>
+
+${t.alergia || "Nenhuma"}
+
+</p>
+
+
+
+<p>
+
+<b>Observação:</b>
+
+${t.observacao || "Nenhuma"}
+
+</p>
+
+
+
+<button onclick="selecionar(${index})">
+
+Atender
+
+</button>
+
+
+<br><br>
+
+
+<button onclick="verFicha(${index})">
+
+📄 Ver ficha do paciente
+
+</button>
+
+
+
+</div>
+
+
+
+`;
+
+
+
+});
+
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+
+function selecionar(index){
+
+
+const t =
+triagensCarregadas[index];
+
+
+
+document.getElementById("paciente").value =
+t.nome;
+
+
+
+document.getElementById("obs").value =
+t.observacao || "";
+
+
+
+
+if(
+t.alergia &&
+t.alergia !== "Nenhuma"
+){
+
+
+alert(
+"⚠️ Paciente possui alergia: "
++t.alergia
+);
+
+
+}
+
+
+
+}
+
+
+
+
+
+
+
+
+
+function verFicha(index){
+
+
+const t =
+triagensCarregadas[index];
+
+
+
+fetch("/ficha/" + encodeURIComponent(t.nome))
+
+
+.then(r=>r.json())
+
+
+.then(data=>{
+
+
+let ficha = `
+
+
+===== 🏥 FICHA DO PACIENTE =====
+
+
+
+👤 DADOS DO PACIENTE
+
+
+Nome:
+${data.paciente.nome || "Não informado"}
+
+
+CPF:
+${data.paciente.cpf || "Não informado"}
+
+
+Tipo:
+${data.paciente.tipo || "Não informado"}
+
+
+
+==============================
+
+
+🩺 TRIAGEM
+
+
+
+Sintoma:
+${data.triagem.sintoma || data.triagem.sintomas || "Não informado"}
+
+
+
+Temperatura:
+
+${data.triagem.temperatura || data.triagem.temp || "Não informado"} °C
+
+
+
+Risco:
+
+${data.triagem.risco || "Não informado"}
+
+
+
+Alergia:
+
+${data.triagem.alergia || "Nenhuma"}
+
+
+
+Observação:
+
+${data.triagem.observacao || "Nenhuma"}
+
+
+
+==============================
+
+
+📋 CONSULTAS
+
+
+
+`;
+
+
+
+if(data.consultas.length === 0){
+
+
+ficha += "Nenhuma consulta registrada";
+
+
+}
+
+
+
+data.consultas.forEach(c=>{
+
+
+ficha += `
+
+
+Diagnóstico:
+
+${c.diagnostico || "Não informado"}
+
+
+
+Medicação:
+
+${c.medicacao || "Nenhuma"}
+
+
+
+Observação:
+
+${c.obs || "Nenhuma"}
+
+
+
+------------------------------
+
+
+`;
+
+
+
+});
+
+
+
+alert(ficha);
+
+
+
+})
+
+
+.catch(()=>{
+
+
+alert("Erro ao carregar ficha");
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+
+function carregarMedicacoes(){
+
+
+
+fetch("/lista-medicacoes")
+
+
+.then(r=>r.json())
+
+
+.then(data=>{
+
+
+const select =
+document.getElementById("medicacao");
+
+
+
+select.innerHTML=`
+
+<option value="">
+
+Selecione a medicação
+
+</option>
+
+`;
+
+
+
+data.forEach(med=>{
+
+
+let option =
+document.createElement("option");
+
+
+option.value=med;
+
+
+option.textContent=med;
+
+
+select.appendChild(option);
+
+
+
+});
+
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+
+function salvar(){
+
+
+
+const paciente =
+document.getElementById("paciente").value;
+
+
+
+const diagnostico =
+document.getElementById("diagnostico").value;
+
+
+
+const medicacao =
+document.getElementById("medicacao").value;
+
+
+
+const obs =
+document.getElementById("obs").value;
+
+
+
+
+
+if(!paciente){
+
+
+alert("Selecione um paciente.");
+
+
+return;
+
+
+}
+
+
+
+
+
+
+fetch("/consulta",{
+
+
+method:"POST",
+
+
+headers:{
+
+
+"Content-Type":"application/json"
+
+
+},
+
+
+body:JSON.stringify({
+
+
+paciente,
+
+diagnostico,
+
+medicacao,
+
+obs
+
+
+})
+
+
+
+})
+
+
+.then(r=>r.json())
+
+
+.then(()=>{
+
+
+
+alert("Consulta salva!");
+
+
+
+document.getElementById("decisao").style.display="block";
+
+
+
+})
+
+.catch(()=>{
+
+
+alert("Erro ao salvar consulta");
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+
+
+function internar(){
+
+
+
+const paciente =
+document.getElementById("paciente").value;
+
+
+
+
+fetch("/internar",{
+
+
+method:"POST",
+
+
+headers:{
+
+
+"Content-Type":"application/json"
+
+
+},
+
+
+body:JSON.stringify({
+
+
+paciente
+
+
+})
+
+
+})
+
+
+
+.then(r=>r.json())
+
+
+.then(()=>{
+
+
+alert("🏥 Paciente internado");
+
+
+limparTela();
+
+
+carregar();
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+
+function liberar(){
+
+
+
+const paciente =
+document.getElementById("paciente").value;
+
+
+
+
+fetch("/liberar",{
+
+
+method:"POST",
+
+
+headers:{
+
+
+"Content-Type":"application/json"
+
+
+},
+
+
+body:JSON.stringify({
+
+
+paciente
+
+
+})
+
+
+})
+
+
+
+.then(r=>r.json())
+
+
+.then(()=>{
+
+
+alert("✅ Paciente liberado");
+
+
+limparTela();
+
+
+carregar();
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+
+
+function limparTela(){
+
+
+
+document.getElementById("paciente").value="";
+
+
+document.getElementById("diagnostico").value="";
+
+
+document.getElementById("medicacao").value="";
+
+
+document.getElementById("obs").value="";
+
+
+
+document.getElementById("decisao").style.display="none";
+
+
+
+document.getElementById("voltar").style.display="block";
+
+
+
+}
+
+
+
+
+
+
+
+
+
+function voltarMedico(){
+
+
+document.getElementById("voltar").style.display="none";
+
+
+carregar();
+
+
+}
+
+
+
+
+
+
+
+
+
+carregar();
+
+
+carregarMedicacoes();
+
+
+
+</script>
+
+
+
+</body>
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const cors = require("cors");
+
+const app = express();
+
+app.use(express.json());
+app.use(cors());
+
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+
+const DB_FILE = path.join(__dirname, "db.json");
+
+
+// LER BANCO
+
+function readDB() {
+
+  if (!fs.existsSync(DB_FILE)) {
+
+    return {
+      usuarios: [],
+      pacientes: [],
+      triagens: [],
+      consultas: []
+    };
+
+  }
+
+
+  return JSON.parse(
+    fs.readFileSync(DB_FILE)
+  );
+
+}
+
+
+
+// SALVAR BANCO
+
+function writeDB(data) {
+
+  fs.writeFileSync(
+    DB_FILE,
+    JSON.stringify(data, null, 2)
+  );
+
+}
+
+
+
+// LOGIN
+
+app.post("/login", (req,res)=>{
+
+
+const db = readDB();
+
+
+
+const user = db.usuarios.find(u=>
+
+u.usuario === req.body.usuario &&
+u.senha === req.body.senha
+
+);
+
+
+
+if(!user){
+
+return res.status(401).json({
+
+erro:"Login inválido"
+
+});
+
+}
+
+
+
+res.json(user);
+
+
+
+});
+
+
+
+
+
+// ATENDIMENTO - CADASTRO PACIENTE
+
+
+app.post("/atendimento",(req,res)=>{
+
+
+const db = readDB();
+
+
+
+const paciente = {
+
+
+id: Date.now(),
+
+nome:req.body.nome,
+
+cpf:req.body.cpf,
+
+tipo:req.body.tipo,
+
+status:"triagem",
+
+createdAt:new Date()
+
+
+};
+
+
+
+db.pacientes.push(paciente);
+
+
+writeDB(db);
+
+
+
+res.json(paciente);
+
+
+
+});
+
+
+
+
+
+
+
+// TRIAGEM
+
+
+app.post("/triagem",(req,res)=>{
+
+
+const db = readDB();
+
+
+
+let risco = req.body.risco;
+
+
+
+if(req.body.temperatura >= 39){
+
+risco="vermelho";
+
+
+}else if(req.body.temperatura >= 38){
+
+
+risco="amarelo";
+
+
+}else if(!risco){
+
+
+risco="verde";
+
+
+}
+
+
+
+
+const triagem = {
+
+
+id:Date.now(),
+
+nome:req.body.nome,
+
+sintoma:req.body.sintoma,
+
+temperatura:req.body.temperatura,
+
+alergia:req.body.alergia,
+
+observacao:req.body.observacao,
+
+risco:risco,
+
+status:"aguardando_medico",
+
+createdAt:new Date()
+
+
+};
+
+
+
+
+db.triagens.push(triagem);
+
+
+writeDB(db);
+
+
+
+res.json(triagem);
+
+
+
+});
+
+
+
+
+
+
+
+
+// LISTAR TRIAGENS
+
+
+app.get("/triagens",(req,res)=>{
+
+
+const db = readDB();
+
+
+res.json(db.triagens);
+
+
+
+});
+
+
+
+
+
+
+
+
+// LISTA DE MEDICAÇÕES
+
+
+app.get("/lista-medicacoes",(req,res)=>{
+
+
+res.json([
+
+
+"Dipirona",
+
+"Paracetamol",
+
+"Ibuprofeno",
+
+"Amoxicilina",
+
+"Azitromicina",
+
+"Loratadina",
+
+"Omeprazol",
+
+"Buscopan",
+
+"Dramin",
+
+"Soro fisiológico"
+
+
+]);
+
+
+
+});
+
+
+
+
+
+
+
+
+// SALVAR CONSULTA MÉDICA
+
+
+app.post("/consulta",(req,res)=>{
+
+
+const db = readDB();
+
+
+
+const consulta = {
+
+
+id:Date.now(),
+
+paciente:req.body.paciente,
+
+diagnostico:req.body.diagnostico,
+
+medicacao:req.body.medicacao,
+
+obs:req.body.obs,
+
+createdAt:new Date()
+
+
+};
+
+
+
+db.consultas.push(consulta);
+
+
+
+writeDB(db);
+
+
+
+res.json(consulta);
+
+
+
+});
+
+
+
+
+
+
+
+
+
+// INTERNAR PACIENTE
+
+
+app.post("/internar",(req,res)=>{
+
+
+const db = readDB();
+
+
+const nomePaciente = req.body.paciente;
+
+
+
+// muda na triagem
+
+const triagem = db.triagens.find(t=>
+
+t.nome === nomePaciente
+
+);
+
+
+
+if(triagem){
+
+triagem.status="internado";
+
+}
+
+
+
+
+// muda no cadastro
+
+const paciente = db.pacientes.find(p=>
+
+p.nome === nomePaciente
+
+);
+
+
+
+if(paciente){
+
+paciente.status="internado";
+
+}
+
+
+
+
+writeDB(db);
+
+
+
+res.json({
+
+mensagem:"Paciente internado"
+
+});
+
+
+
+});
+
+
+
+
+
+
+
+
+
+// LIBERAR PACIENTE
+
+
+app.post("/liberar",(req,res)=>{
+
+
+const db = readDB();
+
+
+const nomePaciente = req.body.paciente;
+
+
+
+// muda na triagem
+
+const triagem = db.triagens.find(t=>
+
+t.nome === nomePaciente
+
+);
+
+
+
+if(triagem){
+
+triagem.status="liberado";
+
+}
+
+
+
+
+// muda no cadastro
+
+const paciente = db.pacientes.find(p=>
+
+p.nome === nomePaciente
+
+);
+
+
+
+if(paciente){
+
+paciente.status="liberado";
+
+}
+
+
+
+
+writeDB(db);
+
+
+
+res.json({
+
+mensagem:"Paciente liberado"
+
+});
+
+
+
+});
+
+
+
+
+
+
+
+
+
+// LISTAR CONSULTAS
+
+
+app.get("/medicacoes",(req,res)=>{
+
+
+const db = readDB();
+
+
+res.json(db.consultas);
+
+
+
+});
+
+
+
+
+
+
+
+
+
+// INICIAR SERVIDOR
+
+
+app.listen(3000,()=>{
+
+
+console.log(
+"🏥 Hospital Pro rodando em http://localhost:3000"
+);
+
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Triagem Hospitalar</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+
+            --background: #f4f7fb;
+            --surface: #ffffff;
+
+            --text: #172033;
+            --text-secondary: #64748b;
+
+            --border: #dbe2ea;
+
+            --green: #16a34a;
+            --green-dark: #15803d;
+
+            --cyan: #0891b2;
+            --cyan-dark: #0e7490;
+
+            --gray: #64748b;
+            --gray-dark: #475569;
+
+            --red: #dc2626;
+            --red-light: #fee2e2;
+
+            --yellow: #d97706;
+            --yellow-light: #fef3c7;
+
+            --green-risk: #15803d;
+            --green-light: #dcfce7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+        }
+
+        /* CABEÇALHO */
+
+        .hospital-header {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 45px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .hospital-logo {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .hospital-logo h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .hospital-logo span {
+            display: block;
+            margin-top: 3px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        /* CONTAINER */
+
+        .container {
+            width: calc(100% - 40px);
+            max-width: 1050px;
+            margin: 38px auto 50px;
+        }
+
+        /* TÍTULO */
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .page-title h2 {
+            margin: 6px 0 5px;
+            font-size: 28px;
+        }
+
+        .page-title p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* BOTÃO TV */
+
+        .btn-abrir-tv {
+            border: none;
+            background: var(--cyan);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-abrir-tv:hover {
+            background: var(--cyan-dark);
+            transform: translateY(-1px);
+        }
+
+        /* FILA */
+
+        .pacientes-fila {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .fila-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .fila-header h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .fila-header span {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        #fila-pacientes {
+            min-height: 45px;
+        }
+
+        #fila-pacientes p {
+            color: #94a3b8;
+            text-align: center;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .fila-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+        }
+
+        .fila-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .fila-item strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .fila-item small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .btn-atualizar {
+            margin-top: 15px;
+            background: var(--gray);
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-atualizar:hover {
+            background: var(--gray-dark);
+        }
+
+        /* CARD TRIAGEM */
+
+        .triagem-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #edf0f4;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .card-header p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* FORMULÁRIO */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        label span {
+            color: var(--red);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input,
+        select {
+            height: 47px;
+            padding: 0 13px;
+        }
+
+        textarea {
+            min-height: 125px;
+            resize: vertical;
+            padding: 13px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .form-info {
+            margin-top: 7px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* RESULTADO */
+
+        #resultado {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            display: none;
+        }
+
+        #resultado.vermelho {
+            display: block;
+            background: var(--red-light);
+            color: var(--red);
+            border: 1px solid #fecaca;
+        }
+
+        #resultado.amarelo {
+            display: block;
+            background: var(--yellow-light);
+            color: var(--yellow);
+            border: 1px solid #fde68a;
+        }
+
+        #resultado.verde {
+            display: block;
+            background: var(--green-light);
+            color: var(--green-risk);
+            border: 1px solid #bbf7d0;
+        }
+
+        /* RODAPÉ DO FORMULÁRIO */
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        .security {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .security-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .security strong {
+            display: block;
+            color: #475569;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .security p {
+            margin: 0;
+            font-size: 11px;
+        }
+
+        .btn-salvar {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-salvar:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* PRÓXIMA ETAPA */
+
+        .next-step {
+            margin-top: 20px;
+            background: var(--primary-light);
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .next-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .next-step strong {
+            font-size: 13px;
+        }
+
+        .next-step p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* RODAPÉ */
+
+        footer {
+            max-width: 1050px;
+            width: calc(100% - 40px);
+            margin: 0 auto 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* RESPONSIVO */
+
+        @media (max-width: 700px) {
+
+            .hospital-header {
+                padding: 0 20px;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .page-title {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title h2 {
+                font-size: 24px;
+            }
+
+            .btn-abrir-tv {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-salvar {
+                width: 100%;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 430px) {
+
+            .hospital-header {
+                height: 68px;
+            }
+
+            .hospital-logo h1 {
+                font-size: 17px;
+            }
+
+            .hospital-logo span {
+                font-size: 10px;
+            }
+
+            .logo-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 21px;
+            }
+
+            .container {
+                width: calc(100% - 24px);
+            }
+
+            .triagem-card,
+            .pacientes-fila {
+                padding: 18px;
+            }
+
+            .fila-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .next-step {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+
+    <header class="hospital-header">
+
+        <div class="hospital-logo">
+
+            <div class="logo-icon">✚</div>
+
+            <div>
+                <h1>Hospital</h1>
+                <span>Triagem Hospitalar</span>
+            </div>
+
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            Sistema Online
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- TÍTULO -->
+
+        <div class="page-title">
+
+            <div>
+                <span class="section-label">ATENDIMENTO</span>
+
+                <h2>Triagem Hospitalar</h2>
+
+                <p>
+                    Avalie os sintomas e registre as informações do paciente.
+                </p>
+            </div>
+
+            <button
+                class="btn-abrir-tv"
+                onclick="window.open('tv.html','_blank')">
+
+                📺 Abrir tela da TV
+
+            </button>
+
+        </div>
+
+
+        <!-- FILA DE PACIENTES -->
+
+        <div class="pacientes-fila">
+
+            <div class="fila-header">
+
+                <h3>
+                    Pacientes cadastrados no atendimento
+                </h3>
+
+                <span>
+                    Clique no paciente para atendimento
+                </span>
+
+            </div>
+
+
+            <div id="fila-pacientes">
+
+                <p>
+                    Carregando...
+                </p>
+
+            </div>
+
+
+            <button
+                class="btn-atualizar"
+                onclick="carregarPacientes()">
+
+                ↻ Atualizar fila
+
+            </button>
+
+        </div>
+
+
+        <!-- FORMULÁRIO -->
+
+        <div class="triagem-card">
+
+            <div class="card-header">
+
+                <div class="card-icon">
+                    🩺
+                </div>
+
+                <div>
+
+                    <h3>
+                        Avaliação do Paciente
+                    </h3>
+
+                    <p>
+                        Preencha os dados clínicos para classificação de risco.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <!-- NOME -->
+
+                <div class="form-group full">
+
+                    <label for="nome">
+                        Nome do paciente
+                    </label>
+
+                    <input
+                        id="nome"
+                        placeholder="Digite o nome do paciente"
+                        autocomplete="name"
+                    >
+
+                </div>
+
+
+                <!-- SINTOMA -->
+
+                <div class="form-group">
+
+                    <label for="sintoma">
+                        Principal sintoma
+                    </label>
+
+                    <select id="sintoma">
+
+                        <option value="">
+                            Selecione
+                        </option>
+
+                        <option value="dor_leve">
+                            Dor leve
+                        </option>
+
+                        <option value="resfriado">
+                            Resfriado
+                        </option>
+
+                        <option value="coriza">
+                            Coriza
+                        </option>
+
+                        <option value="tosse">
+                            Tosse
+                        </option>
+
+                        <option value="febre">
+                            Febre
+                        </option>
+
+                        <option value="vomito">
+                            Vômito
+                        </option>
+
+                        <option value="diarreia">
+                            Diarreia
+                        </option>
+
+                        <option value="falta_ar_moderada">
+                            Falta de ar moderada
+                        </option>
+
+                        <option value="falta_ar_grave">
+                            Falta de ar grave
+                        </option>
+
+                        <option value="infarto">
+                            Suspeita de infarto
+                        </option>
+
+                        <option value="avc">
+                            Suspeita de AVC
+                        </option>
+
+                        <option value="convulsao">
+                            Convulsão
+                        </option>
+
+                        <option value="hemorragia">
+                            Hemorragia
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TEMPERATURA -->
+
+                <div class="form-group">
+
+                    <label for="temp">
+                        Temperatura
+                    </label>
+
+                    <input
+                        id="temp"
+                        type="number"
+                        placeholder="Ex.: 36.5"
+                        step="0.1"
+                    >
+
+                    <span class="form-info">
+                        Temperatura em °C
+                    </span>
+
+                </div>
+
+
+                <!-- ALERGIA -->
+
+                <div class="form-group full">
+
+                    <label for="alergia">
+                        Alergias
+                    </label>
+
+                    <input
+                        id="alergia"
+                        placeholder="Informe possíveis alergias"
+                    >
+
+                </div>
+
+
+                <!-- OBSERVAÇÃO -->
+
+                <div class="form-group full">
+
+                    <label for="observacao">
+                        Observações
+                    </label>
+
+                    <textarea
+                        id="observacao"
+                        placeholder="Digite informações importantes sobre o paciente..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESULTADO -->
+
+            <div id="resultado"></div>
+
+
+            <!-- RODAPÉ DO FORM -->
+
+            <div class="form-footer">
+
+                <div class="security">
+
+                    <div class="security-icon">
+                        🔒
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Dados protegidos
+                        </strong>
+
+                        <p>
+                            Informações utilizadas para o atendimento.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="btn-salvar"
+                    onclick="salvar()">
+
+                    ✓ Salvar Triagem
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- PRÓXIMA ETAPA -->
+
+        <div class="next-step">
+
+            <div class="next-icon">
+                →
+            </div>
+
+            <div>
+
+                <strong>
+                    Próxima etapa: Atendimento Médico
+                </strong>
+
+                <p>
+                    Após salvar a triagem, o paciente será encaminhado
+                    automaticamente para a tela do médico.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <footer>
+
+        <span>
+            © 2026 Sistema de Atendimento Hospitalar
+        </span>
+
+        <span>
+            Triagem segura e organizada
+        </span>
+
+    </footer>
+
+
+<script>
+
+function classificarRisco(sintoma, temperatura){
+
+    const vermelhos = [
+
+        "infarto",
+        "avc",
+        "convulsao",
+        "hemorragia",
+        "falta_ar_grave"
+
+    ];
+
+
+    const amarelos = [
+
+        "febre",
+        "vomito",
+        "diarreia",
+        "falta_ar_moderada"
+
+    ];
+
+
+    if(temperatura >= 39){
+
+        return "vermelho";
+
+    }
+
+
+    if(vermelhos.includes(sintoma)){
+
+        return "vermelho";
+
+    }
+
+
+    if(amarelos.includes(sintoma)){
+
+        return "amarelo";
+
+    }
+
+
+    return "verde";
+
+}
+
+
+
+function salvar(){
+
+    const nome =
+    document.getElementById("nome").value;
+
+
+    const sintoma =
+    document.getElementById("sintoma").value;
+
+
+    const temperatura =
+    Number(document.getElementById("temp").value);
+
+
+    const alergia =
+    document.getElementById("alergia").value;
+
+
+    const observacao =
+    document.getElementById("observacao").value;
+
+
+    const risco =
+    classificarRisco(sintoma, temperatura);
+
+
+    fetch("http://localhost:3000/triagem",{
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json"
+
+        },
+
+        body:JSON.stringify({
+
+            nome,
+            sintoma,
+            temperatura,
+            alergia,
+            observacao,
+            risco
+
+        })
+
+    })
+
+
+    .then(res => res.json())
+
+
+    .then(data => {
+
+        const resultado =
+        document.getElementById("resultado");
+
+
+        resultado.className = risco;
+
+
+        resultado.innerHTML =
+        "Classificação: "
+        +
+        risco.toUpperCase();
+
+
+        alert("Triagem salva com sucesso!");
+
+
+        // Envia para o médico
+
+        window.location.href="medico.html";
+
+    })
+
+
+    .catch(err=>{
+
+        console.error(err);
+
+        alert("Erro ao salvar triagem");
+
+    });
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Santos da Isabel</title>
+
+    <style>
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        :root {
+            --cyan: #28d5f2;
+            --cyan-light: #4de1f7;
+            --blue: #0b2638;
+
+            --background: #050b15;
+            --background-2: #07121e;
+
+            --card: #101c29;
+            --card-2: #0d1824;
+
+            --border: rgba(111, 151, 173, .18);
+
+            --text: #f1f7fa;
+            --text-secondary: #8a9aa6;
+            --text-muted: #5d6c77;
+        }
+
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 72% 8%,
+                    rgba(17, 188, 222, .14),
+                    transparent 28%
+                ),
+
+                radial-gradient(
+                    circle at 95% 55%,
+                    rgba(131, 37, 123, .09),
+                    transparent 25%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #050b15,
+                    #06111c 55%,
+                    #07151f
+                );
+
+            color: var(--text);
+
+            min-height: 100vh;
+
+            overflow: hidden;
+        }
+
+
+        /* =====================================================
+           GRADE TECNOLÓGICA DO FUNDO
+        ===================================================== */
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            background-image:
+
+                linear-gradient(
+                    rgba(39, 112, 139, .075) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(39, 112, 139, .075) 1px,
+                    transparent 1px
+                );
+
+            background-size: 42px 42px;
+
+            opacity: .65;
+        }
+
+
+        /* =====================================================
+           FORMA AZUL NO CANTO SUPERIOR
+        ===================================================== */
+
+        body::after {
+
+            content: "";
+
+            position: fixed;
+
+            width: 480px;
+            height: 650px;
+
+            right: -180px;
+            top: -310px;
+
+            border-radius: 80px;
+
+            border: 1px solid rgba(55, 208, 237, .12);
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(22, 188, 220, .10),
+                    rgba(22, 188, 220, .015)
+                );
+
+            transform: rotate(-16deg);
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           CONTAINER PRINCIPAL
+        ===================================================== */
+
+        .page {
+
+            width: 100%;
+
+            min-height: 100vh;
+
+            position: relative;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+        }
+
+
+        .content {
+
+            width: 720px;
+
+            max-width: calc(100% - 50px);
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 300px;
+
+            gap: 62px;
+
+            align-items: center;
+
+            position: relative;
+
+            z-index: 5;
+
+        }
+
+
+        /* =====================================================
+           CABEÇALHO SUPERIOR
+        ===================================================== */
+
+        .top-brand {
+
+            position: absolute;
+
+            top: 30px;
+
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 720px;
+
+            max-width: calc(100% - 50px);
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            z-index: 10;
+        }
+
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+        }
+
+
+        .brand-icon {
+
+            width: 25px;
+
+            height: 25px;
+
+            border-radius: 7px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: rgba(30, 203, 237, .09);
+
+            border: 1px solid rgba(30, 203, 237, .12);
+
+            color: var(--cyan);
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            box-shadow:
+                0 0 18px rgba(30, 203, 237, .04);
+        }
+
+
+        .brand-name {
+
+            font-size: 9px;
+
+            font-weight: bold;
+
+            color: #cbd7dc;
+
+            letter-spacing: .1px;
+        }
+
+
+        .brand-subtitle {
+
+            display: block;
+
+            font-size: 5px;
+
+            color: #61717b;
+
+            margin-top: 2px;
+
+            letter-spacing: .6px;
+
+            text-transform: uppercase;
+        }
+
+
+        .help {
+
+            font-size: 6px;
+
+            color: #6f818b;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+        }
+
+
+        .help-icon {
+
+            width: 11px;
+
+            height: 11px;
+
+            border: 1px solid #6b7d87;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 7px;
+        }
+
+
+        /* =====================================================
+           APRESENTAÇÃO
+        ===================================================== */
+
+        .presentation {
+
+            position: relative;
+
+            padding-top: 10px;
+        }
+
+
+        .tag {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            padding: 5px 8px;
+
+            border-radius: 20px;
+
+            background: rgba(18, 187, 220, .045);
+
+            border: 1px solid rgba(39, 207, 235, .13);
+
+            color: #27d4f1;
+
+            font-size: 5px;
+
+            font-weight: bold;
+
+            letter-spacing: .5px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .tag-dot {
+
+            width: 4px;
+
+            height: 4px;
+
+            border-radius: 50%;
+
+            background: var(--cyan);
+
+            box-shadow:
+                0 0 7px var(--cyan);
+        }
+
+
+        .presentation h1 {
+
+            font-size: 40px;
+
+            line-height: .98;
+
+            letter-spacing: -1.7px;
+
+            font-weight: 700;
+
+            color: #f1f5f7;
+
+            margin-bottom: 11px;
+        }
+
+
+        .presentation h1 .cyan {
+
+            color: var(--cyan);
+        }
+
+
+        .presentation .subtitle {
+
+            font-size: 11px;
+
+            color: #e0e9ed;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+        }
+
+
+        .presentation .description {
+
+            font-size: 7px;
+
+            line-height: 1.65;
+
+            color: #7d8d98;
+
+            max-width: 260px;
+
+            margin-bottom: 17px;
+        }
+
+
+        /* =====================================================
+           SERVIÇOS
+        ===================================================== */
+
+        .services {
+
+            display: flex;
+
+            gap: 6px;
+        }
+
+
+        .service {
+
+            min-width: 72px;
+
+            height: 30px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 5px;
+
+            padding: 0 8px;
+
+            border-radius: 6px;
+
+            background:
+                rgba(17, 28, 41, .75);
+
+            border: 1px solid rgba(102, 129, 145, .12);
+
+            color: #778791;
+
+            font-size: 6px;
+        }
+
+
+        .service-icon {
+
+            color: var(--cyan);
+
+            font-size: 10px;
+        }
+
+
+        .service:nth-child(3) .service-icon {
+
+            color: #d85caa;
+        }
+
+
+        .technology {
+
+            margin-top: 26px;
+
+            padding-top: 12px;
+
+            border-top: 1px solid rgba(100, 130, 145, .08);
+
+            width: 300px;
+
+            color: #596973;
+
+            font-size: 5px;
+        }
+
+
+        /* =====================================================
+           CARD DE LOGIN
+        ===================================================== */
+
+        .login-card {
+
+            width: 300px;
+
+            min-height: 310px;
+
+            padding: 18px;
+
+            position: relative;
+
+            border-radius: 15px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(19, 33, 47, .98),
+                    rgba(10, 20, 31, .98)
+                );
+
+            border: 1px solid rgba(92, 123, 143, .22);
+
+            box-shadow:
+                0 25px 65px rgba(0, 0, 0, .38),
+
+                inset 0 1px 0
+                rgba(255, 255, 255, .025);
+        }
+
+
+        /* =====================================================
+           ÍCONE DO LOGIN
+        ===================================================== */
+
+        .login-icon {
+
+            width: 27px;
+
+            height: 27px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 7px;
+
+            background:
+                rgba(27, 197, 231, .08);
+
+            border: 1px solid
+                rgba(27, 197, 231, .07);
+
+            color: var(--cyan);
+
+            font-size: 13px;
+
+            margin-bottom: 11px;
+        }
+
+
+        .login-date {
+
+            position: absolute;
+
+            right: 18px;
+
+            top: 20px;
+
+            color: #53616b;
+
+            font-size: 4px;
+        }
+
+
+        /* =====================================================
+           CABEÇALHO LOGIN
+        ===================================================== */
+
+        .login-header {
+
+            margin-bottom: 17px;
+        }
+
+
+        .login-header h2 {
+
+            font-size: 13px;
+
+            color: #f0f5f7;
+
+            margin-bottom: 5px;
+        }
+
+
+        .login-header p {
+
+            color: #71818c;
+
+            font-size: 6px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           CAMPOS
+        ===================================================== */
+
+        .form-group {
+
+            margin-bottom: 10px;
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            font-size: 6px;
+
+            color: #c0cbd0;
+
+            margin-bottom: 5px;
+        }
+
+
+        .input-wrapper {
+
+            position: relative;
+        }
+
+
+        .input-icon {
+
+            position: absolute;
+
+            left: 9px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: #62737d;
+
+            font-size: 10px;
+
+            z-index: 2;
+        }
+
+
+        .input-wrapper input {
+
+            width: 100%;
+
+            height: 30px;
+
+            padding:
+                0 29px 0 28px;
+
+            outline: none;
+
+            border-radius: 6px;
+
+            border: 1px solid
+                rgba(85, 108, 124, .24);
+
+            background: #08121e;
+
+            color: #dfeaed;
+
+            font-size: 7px;
+
+            transition: .2s;
+        }
+
+
+        .input-wrapper input::placeholder {
+
+            color: #52616c;
+        }
+
+
+        .input-wrapper input:focus {
+
+            border-color:
+                rgba(39, 211, 239, .65);
+
+            box-shadow:
+                0 0 0 2px
+                rgba(39, 211, 239, .06);
+        }
+
+
+        /* =====================================================
+           MOSTRAR SENHA
+        ===================================================== */
+
+        .show-password {
+
+            position: absolute;
+
+            right: 6px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            width: 20px;
+
+            height: 20px;
+
+            border: none;
+
+            background: transparent;
+
+            color: #5d707b;
+
+            cursor: pointer;
+
+            font-size: 8px;
+
+            border-radius: 4px;
+        }
+
+
+        .show-password:hover {
+
+            color: var(--cyan);
+
+            background:
+                rgba(255,255,255,.025);
+        }
+
+
+        /* =====================================================
+           OPÇÕES
+        ===================================================== */
+
+        .login-options {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-top: 1px;
+
+            margin-bottom: 14px;
+        }
+
+
+        .remember {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 4px;
+
+            font-size: 5px;
+
+            color: #697a84;
+
+            cursor: pointer;
+        }
+
+
+        .remember input {
+
+            width: 8px;
+
+            height: 8px;
+
+            accent-color: var(--cyan);
+        }
+
+
+        .forgot {
+
+            font-size: 5px;
+
+            color: #28cde9;
+
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           BOTÃO
+        ===================================================== */
+
+        .login-button {
+
+            width: 100%;
+
+            height: 29px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #24cce8,
+                    #2ed3ed
+                );
+
+            color: #04202a;
+
+            font-size: 7px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 5px;
+
+            transition: .2s;
+
+            box-shadow:
+                0 6px 20px
+                rgba(34, 205, 234, .10);
+        }
+
+
+        .login-button:hover {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #3bd8f0,
+                    #48dcef
+                );
+
+            transform:
+                translateY(-1px);
+
+            box-shadow:
+                0 8px 24px
+                rgba(34, 205, 234, .18);
+        }
+
+
+        .login-button:disabled {
+
+            opacity: .7;
+
+            cursor: wait;
+
+            transform: none;
+        }
+
+
+        .arrow {
+
+            font-size: 11px;
+        }
+
+
+        /* =====================================================
+           MENSAGEM DE ERRO
+        ===================================================== */
+
+        .error-message {
+
+            display: none;
+
+            margin-top: 9px;
+
+            padding: 8px;
+
+            border-radius: 5px;
+
+            background:
+                rgba(190, 18, 60, .10);
+
+            border:
+                1px solid
+                rgba(244, 63, 94, .20);
+
+            color: #fb7185;
+
+            font-size: 6px;
+
+            line-height: 1.5;
+        }
+
+
+        .error-message.show {
+
+            display: block;
+        }
+
+
+        /* =====================================================
+           LOADING
+        ===================================================== */
+
+        .loading {
+
+            width: 10px;
+
+            height: 10px;
+
+            border:
+                1.5px solid
+                rgba(0, 30, 40, .3);
+
+            border-top-color:
+                #03202a;
+
+            border-radius: 50%;
+
+            display: inline-block;
+
+            animation:
+                loading .7s linear infinite;
+        }
+
+
+        @keyframes loading {
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* =====================================================
+           RODAPÉ DO CARD
+        ===================================================== */
+
+        .login-footer {
+
+            margin-top: 16px;
+
+            padding-top: 12px;
+
+            border-top:
+                1px solid
+                rgba(90, 118, 133, .10);
+        }
+
+
+        .security-line {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 5px;
+
+            color: #61727d;
+
+            font-size: 5px;
+        }
+
+
+        .security-line span {
+
+            color: var(--cyan);
+
+            font-size: 7px;
+        }
+
+
+        /* =====================================================
+           RODAPÉ DA PÁGINA
+        ===================================================== */
+
+        .footer {
+
+            position: fixed;
+
+            bottom: 14px;
+
+            left: 50%;
+
+            transform:
+                translateX(-50%);
+
+            width: 720px;
+
+            max-width:
+                calc(100% - 50px);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            color: #46545e;
+
+            font-size: 5px;
+
+            z-index: 10;
+        }
+
+
+        .footer-right {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+        }
+
+
+        .online-dot {
+
+            width: 4px;
+
+            height: 4px;
+
+            border-radius: 50%;
+
+            background: var(--cyan);
+
+            box-shadow:
+                0 0 6px var(--cyan);
+        }
+
+
+        /* =====================================================
+           FORMA DECORATIVA INFERIOR
+        ===================================================== */
+
+        .bottom-shape {
+
+            position: fixed;
+
+            width: 330px;
+
+            height: 170px;
+
+            left: -70px;
+
+            bottom: -100px;
+
+            border-radius: 50px;
+
+            border:
+                1px solid
+                rgba(56, 198, 225, .10);
+
+            transform: rotate(-12deg);
+
+            background:
+                rgba(20, 111, 138, .025);
+
+            z-index: 1;
+        }
+
+
+        /* =====================================================
+           RESPONSIVO
+        ===================================================== */
+
+        @media (max-width: 800px) {
+
+            body {
+                overflow-y: auto;
+            }
+
+
+            .top-brand {
+
+                top: 20px;
+
+                width:
+                    calc(100% - 35px);
+            }
+
+
+            .content {
+
+                grid-template-columns: 1fr;
+
+                width: 100%;
+
+                max-width: 390px;
+
+                gap: 25px;
+
+                margin-top: 35px;
+            }
+
+
+            .presentation {
+
+                text-align: center;
+            }
+
+
+            .presentation h1 {
+
+                font-size: 37px;
+            }
+
+
+            .presentation .description {
+
+                margin-left: auto;
+
+                margin-right: auto;
+            }
+
+
+            .services {
+
+                justify-content: center;
+            }
+
+
+            .technology {
+
+                margin-left: auto;
+
+                margin-right: auto;
+            }
+
+
+            .login-card {
+
+                width: 100%;
+            }
+
+
+            .footer {
+
+                bottom: 8px;
+
+                width:
+                    calc(100% - 35px);
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .help {
+
+                display: none;
+            }
+
+
+            .content {
+
+                max-width:
+                    calc(100% - 28px);
+
+                gap: 20px;
+            }
+
+
+            .presentation h1 {
+
+                font-size: 34px;
+            }
+
+
+            .services {
+
+                flex-wrap: wrap;
+            }
+
+
+            .service {
+
+                flex: 1;
+
+                min-width: 85px;
+            }
+
+
+            .login-card {
+
+                padding: 18px;
+
+                border-radius: 13px;
+            }
+
+
+            .footer {
+
+                font-size: 4px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         CABEÇALHO
+    ====================================================== -->
+
+    <div class="top-brand">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                +
+            </div>
+
+
+            <div>
+
+                <div class="brand-name">
+                    Hospital Santos da Isabel
+                </div>
+
+                <span class="brand-subtitle">
+                    Sistema Hospitalar
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="help">
+
+            <span class="help-icon">
+                ?
+            </span>
+
+            Precisa de ajuda?
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         PÁGINA
+    ====================================================== -->
+
+    <main class="page">
+
+
+        <div class="content">
+
+
+            <!-- =================================================
+                 APRESENTAÇÃO
+            ================================================== -->
+
+            <section class="presentation">
+
+
+                <div class="tag">
+
+                    <span class="tag-dot"></span>
+
+                    CUIDADO QUE CONECTA
+
+                </div>
+
+
+                <h1>
+
+                    Sistema<br>
+
+                    Hospitalar<span class="cyan">.</span>
+
+                </h1>
+
+
+                <p class="subtitle">
+
+                    Sua equipe. Um só propósito.
+
+                </p>
+
+
+                <p class="description">
+
+                    Um novo dia de cuidado começa com você.<br>
+
+                    Bem-vindo ao seu ambiente de trabalho.
+
+                </p>
+
+
+                <!-- SERVIÇOS -->
+
+                <div class="services">
+
+
+                    <div class="service">
+
+                        <span class="service-icon">
+                            ♡
+                        </span>
+
+                        Triagem
+
+                    </div>
+
+
+                    <div class="service">
+
+                        <span class="service-icon">
+                            ♧
+                        </span>
+
+                        Médico
+
+                    </div>
+
+
+                    <div class="service">
+
+                        <span class="service-icon">
+                            ▣
+                        </span>
+
+                        Atendimento
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="technology">
+
+                    Tecnologia a serviço de quem cuida.
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 LOGIN
+            ================================================== -->
+
+            <section class="login-card">
+
+
+                <div class="login-icon">
+                    ♙
+                </div>
+
+
+                <div class="login-date">
+                    05 OUT 2026
+                </div>
+
+
+                <div class="login-header">
+
+                    <h2>
+                        Bem-vindo de volta
+                    </h2>
+
+                    <p>
+                        Entre com suas credenciais institucionais.
+                    </p>
+
+                </div>
+
+
+
+                <!-- FORMULÁRIO -->
+
+                <form
+                    id="loginForm"
+                    onsubmit="event.preventDefault(); login();"
+                >
+
+
+                    <!-- USUÁRIO -->
+
+                    <div class="form-group">
+
+                        <label for="usuario">
+                            Usuário
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">
+                                ♙
+                            </span>
+
+
+                            <input
+                                id="usuario"
+                                type="text"
+                                placeholder="Seu usuário institucional"
+                                autocomplete="username"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- SENHA -->
+
+                    <div class="form-group">
+
+                        <label for="senha">
+                            Senha
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">
+                                ▣
+                            </span>
+
+
+                            <input
+                                id="senha"
+                                type="password"
+                                placeholder="Digite sua senha"
+                                autocomplete="current-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="show-password"
+                                onclick="mostrarSenha()"
+                                aria-label="Mostrar senha"
+                            >
+                                ◉
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- OPÇÕES -->
+
+                    <div class="login-options">
+
+
+                        <label class="remember">
+
+                            <input
+                                type="checkbox"
+                                id="lembrar"
+                            >
+
+                            Lembrar usuário
+
+                        </label>
+
+
+                        <span class="forgot">
+
+                            Esqueceu a senha?
+
+                        </span>
+
+
+                    </div>
+
+
+
+                    <!-- BOTÃO -->
+
+                    <button
+                        type="submit"
+                        class="login-button"
+                        id="loginButton"
+                    >
+
+                        <span id="buttonText">
+                            Entrar no sistema
+                        </span>
+
+                        <span class="arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- ERRO -->
+
+                    <div
+                        class="error-message"
+                        id="errorMessage"
+                    ></div>
+
+
+                </form>
+
+
+
+                <!-- SEGURANÇA -->
+
+                <div class="login-footer">
+
+                    <div class="security-line">
+
+                        <span>
+                            ♙
+                        </span>
+
+                        Acesso exclusivo para a equipe hospitalar
+
+                    </div>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         DECORAÇÃO
+    ====================================================== -->
+
+    <div class="bottom-shape"></div>
+
+
+
+    <!-- =====================================================
+         RODAPÉ
+    ====================================================== -->
+
+    <footer class="footer">
+
+        <span>
+            © 2026 Hospital Santos da Isabel
+        </span>
+
+
+        <span class="footer-right">
+
+            <span class="online-dot"></span>
+
+            Pessoas no centro. Sempre.
+
+        </span>
+
+    </footer>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script>
+
+
+        /* =====================================================
+           ELEMENTOS
+        ===================================================== */
+
+        const usuario =
+            document.getElementById("usuario");
+
+        const senha =
+            document.getElementById("senha");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+        const buttonText =
+            document.getElementById("buttonText");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+
+
+        /* =====================================================
+           MOSTRAR / ESCONDER SENHA
+        ===================================================== */
+
+        function mostrarSenha() {
+
+            if (senha.type === "password") {
+
+                senha.type = "text";
+
+            } else {
+
+                senha.type = "password";
+
+            }
+
+        }
+
+
+
+        /* =====================================================
+           LOGIN
+        ===================================================== */
+
+        function login() {
+
+
+            const usuarioValor =
+                usuario.value.trim();
+
+
+            const senhaValor =
+                senha.value;
+
+
+            errorMessage.textContent = "";
+
+            errorMessage.classList.remove("show");
+
+
+            /* Validação */
+
+            if (!usuarioValor) {
+
+                mostrarErro(
+                    "Digite seu usuário."
+                );
+
+                usuario.focus();
+
+                return;
+
+            }
+
+
+            if (!senhaValor) {
+
+                mostrarErro(
+                    "Digite sua senha."
+                );
+
+                senha.focus();
+
+                return;
+
+            }
+
+
+
+            /* =================================================
+               LOADING
+            ================================================= */
+
+            loginButton.disabled = true;
+
+
+            buttonText.innerHTML = `
+                <span class="loading"></span>
+                Entrando...
+            `;
+
+
+
+            /* =================================================
+               ENVIO PARA O BACKEND
+            ================================================= */
+
+            fetch(
+                "http://localhost:3000/login",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        usuario: usuarioValor,
+
+                        senha: senhaValor
+
+                    })
+
+                }
+            )
+
+
+            .then(response => {
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Erro HTTP: " +
+                        response.status
+                    );
+
+                }
+
+
+                return response.json();
+
+            })
+
+
+            .then(data => {
+
+
+                /* =================================================
+                   TRIAGEM
+                ================================================= */
+
+                if (data.tipo === "triagem") {
+
+                    window.location.href =
+                        "triagem.html";
+
+                    return;
+
+                }
+
+
+                /* =================================================
+                   MÉDICO
+                ================================================= */
+
+                if (data.tipo === "medico") {
+
+                    window.location.href =
+                        "medico.html";
+
+                    return;
+
+                }
+
+
+                /* =================================================
+                   ATENDIMENTO
+                ================================================= */
+
+                if (data.tipo === "atendimento") {
+
+                    window.location.href =
+                        "atendimento.html";
+
+                    return;
+
+                }
+
+
+                /* =================================================
+                   LOGIN INVÁLIDO
+                ================================================= */
+
+                mostrarErro(
+                    "Usuário ou senha inválidos."
+                );
+
+
+                resetarBotao();
+
+            })
+
+
+            .catch(error => {
+
+
+                console.error(
+                    "Erro no login:",
+                    error
+                );
+
+
+                mostrarErro(
+                    "Não foi possível conectar ao sistema. " +
+                    "Verifique se o servidor está funcionando."
+                );
+
+
+                resetarBotao();
+
+            });
+
+        }
+
+
+
+        /* =====================================================
+           ERRO
+        ===================================================== */
+
+        function mostrarErro(mensagem) {
+
+            errorMessage.textContent =
+                "⚠ " + mensagem;
+
+            errorMessage.classList.add("show");
+
+        }
+
+
+
+        /* =====================================================
+           RESETAR BOTÃO
+        ===================================================== */
+
+        function resetarBotao() {
+
+            loginButton.disabled = false;
+
+            buttonText.textContent =
+                "Entrar no sistema";
+
+        }
+
+
+
+        /* =====================================================
+           ENTER
+        ===================================================== */
+
+        usuario.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    senha.focus();
+
+                }
+
+            }
+        );
+
+
+        senha.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    login();
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Cadastro de Usuários</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="index.html" style="
+            text-decoration: none;
+            color: #3498db;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 12px;
+        ">
+            Voltar para o login
+        </a>
+
+        <h2>Cadastrar usuário</h2>
+
+        <form id="formUsuario">
+
+            <input
+                type="text"
+                id="usuario"
+                placeholder="Nome de usuário (login)"
+                required
+            >
+
+            <input
+                type="password"
+                id="senha"
+                placeholder="Senha"
+                required
+            >
+
+            <select id="tipo" required>
+                <option value="">Selecione o setor</option>
+                <option value="atendimento">Atendimento</option>
+                <option value="triagem">Triagem</option>
+                <option value="medico">Médico</option>
+            </select>
+
+            <button type="submit">Cadastrar usuário</button>
+
+        </form>
+
+        <h2 style="
+            margin: 25px 0;
+            border: none;
+            border-top: 1px solid #ccc;
+        "></h2>
+
+        <h3>Usuários cadastrados</h3>
+
+        <div id="listaUsuario"></div>
+
+    </div>
+
+    <script>
+        // Cadastrar usuário ao enviar o formulário
+        document.getElementById("formUsuario")
+            .addEventListener("submit", function(e) {
+
+                e.preventDefault();
+
+                const usuario = document.getElementById("usuario").value.trim();
+                const senha = document.getElementById("senha").value;
+                const tipo = document.getElementById("tipo").value;
+
+                fetch("/usuarios", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        usuario: usuario,
+                        senha: senha,
+                        tipo: tipo
+                    })
+                })
+                .then(res => res.json())
+                .then(dados => {
+
+                    if (dados.erro) {
+                        alert("Erro: " + dados.erro);
+                    } else {
+                        alert("Usuário cadastrado com sucesso!");
+
+                        document.getElementById("formUsuario").reset();
+
+                        carregarUsuarios();
+                    }
+
+                })
+                .catch(erro => {
+                    console.error("Erro ao cadastrar usuário:", erro);
+                    alert("Não foi possível cadastrar. Verifique se o servidor está funcionando.");
+                });
+
+            });
+
+
+        // Carregar e listar os usuários cadastrados
+        function carregarUsuarios() {
+
+            fetch("/usuarios")
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error("Erro ao buscar usuários");
+                    }
+
+                    return res.json();
+                })
+                .then(usuarios => {
+
+                    const div = document.getElementById("listaUsuario");
+                    div.innerHTML = "";
+
+                    if (!Array.isArray(usuarios)) {
+                        throw new Error("A resposta do servidor não é uma lista");
+                    }
+
+                    if (usuarios.length === 0) {
+                        div.textContent = "Nenhum usuário cadastrado.";
+                        return;
+                    }
+
+                    usuarios.forEach(u => {
+
+                        const card = document.createElement("div");
+                        card.className = "card";
+
+                        const nome = document.createElement("b");
+                        nome.textContent = "Usuário: ";
+
+                        const setor = document.createElement("b");
+                        setor.textContent = " | Setor: ";
+
+                        card.appendChild(nome);
+                        card.appendChild(
+                            document.createTextNode(u.usuario || "")
+                        );
+
+                        card.appendChild(setor);
+                        card.appendChild(
+                            document.createTextNode(u.tipo || "")
+                        );
+
+                        div.appendChild(card);
+
+                    });
+
+                })
+                .catch(erro => {
+                    console.error("Erro ao carregar usuários:", erro);
+
+                    document.getElementById("listaUsuario").textContent =
+                        "Não foi possível carregar os usuários. Verifique o servidor.";
+                });
+
+        }
+
+
+        // Carregar a lista automaticamente ao abrir a página
+        carregarUsuarios();
+
+    </script>
+</body>
+</html>

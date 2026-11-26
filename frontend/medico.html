@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Painel Médico</title>
+
+
+    <style>
+
+        :root {
+
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+
+            --background: #f4f7fb;
+            --surface: #ffffff;
+
+            --text: #172033;
+            --text-secondary: #64748b;
+
+            --border: #dbe2ea;
+
+            --green: #16a34a;
+            --green-dark: #15803d;
+
+            --red: #dc2626;
+            --red-light: #fee2e2;
+
+            --yellow: #d97706;
+            --yellow-light: #fef3c7;
+
+            --gray: #64748b;
+            --gray-dark: #475569;
+
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            background: var(--background);
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            color: var(--text);
+
+        }
+
+
+        /* =========================
+           CABEÇALHO
+        ========================= */
+
+        .hospital-header {
+
+            height: 76px;
+
+            background: white;
+
+            border-bottom:
+                1px solid var(--border);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 45px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(15, 23, 42, 0.05);
+
+        }
+
+
+        .hospital-logo {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+        }
+
+
+        .logo-icon {
+
+            width: 44px;
+
+            height: 44px;
+
+            border-radius: 10px;
+
+            background: var(--primary);
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 24px;
+
+            font-weight: bold;
+
+        }
+
+
+        .hospital-logo h1 {
+
+            margin: 0;
+
+            font-size: 20px;
+
+        }
+
+
+        .hospital-logo span {
+
+            display: block;
+
+            margin-top: 3px;
+
+            color: var(--text-secondary);
+
+            font-size: 12px;
+
+        }
+
+
+        .status {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            color: var(--text-secondary);
+
+            font-size: 13px;
+
+        }
+
+
+        .status-dot {
+
+            width: 9px;
+
+            height: 9px;
+
+            background: #22c55e;
+
+            border-radius: 50%;
+
+        }
+
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+
+            width:
+                calc(100% - 40px);
+
+            max-width: 1100px;
+
+            margin:
+                38px auto 50px;
+
+        }
+
+
+        /* =========================
+           TÍTULO
+        ========================= */
+
+        .page-title {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .section-label {
+
+            color: var(--primary);
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+        }
+
+
+        .page-title h2 {
+
+            margin:
+                6px 0 5px;
+
+            font-size: 28px;
+
+        }
+
+
+        .page-title p {
+
+            margin: 0;
+
+            color: var(--text-secondary);
+
+            font-size: 14px;
+
+        }
+
+
+        /* =========================
+           STATUS DO MÉDICO
+        ========================= */
+
+        .doctor-status {
+
+            background: white;
+
+            border: 1px solid var(--border);
+
+            border-radius: 9px;
+
+            padding: 10px 15px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            font-size: 12px;
+
+            color: #475569;
+
+        }
+
+
+        .doctor-status span {
+
+            width: 8px;
+
+            height: 8px;
+
+            background: #22c55e;
+
+            border-radius: 50%;
+
+        }
+
+
+        /* =========================
+           CARDS DE TRIAGEM
+        ========================= */
+
+        #triagens {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 18px;
+
+            margin-bottom: 30px;
+
+        }
+
+
+        .card {
+
+            background: white;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 21px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(15, 23, 42, 0.05);
+
+            transition: 0.2s;
+
+        }
+
+
+        .card:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 6px 18px
+                rgba(15, 23, 42, 0.08);
+
+        }
+
+
+        .card h3 {
+
+            margin:
+                0 0 16px;
+
+            font-size: 17px;
+
+        }
+
+
+        .card p {
+
+            margin:
+                9px 0;
+
+            color: #475569;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .card p b {
+
+            color: #334155;
+
+        }
+
+
+        /* =========================
+           RISCO
+        ========================= */
+
+        .vermelho {
+
+            display: inline-block;
+
+            background: var(--red-light);
+
+            color: var(--red);
+
+            padding:
+                5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .amarelo {
+
+            display: inline-block;
+
+            background: var(--yellow-light);
+
+            color: var(--yellow);
+
+            padding:
+                5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .verde {
+
+            display: inline-block;
+
+            background: #dcfce7;
+
+            color: var(--green-dark);
+
+            padding:
+                5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================
+           BOTÕES DOS CARDS
+        ========================= */
+
+        .card button {
+
+            border: none;
+
+            border-radius: 7px;
+
+            padding:
+                10px 14px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+
+        }
+
+
+        .card button:first-of-type {
+
+            background:
+                var(--primary);
+
+            color: white;
+
+        }
+
+
+        .card button:first-of-type:hover {
+
+            background:
+                var(--primary-dark);
+
+        }
+
+
+        .card button:last-of-type {
+
+            background:
+                #f1f5f9;
+
+            color:
+                #475569;
+
+            border:
+                1px solid #e2e8f0;
+
+        }
+
+
+        .card button:last-of-type:hover {
+
+            background:
+                #e2e8f0;
+
+        }
+
+        .ficha-dialog {
+
+            width: min(760px, calc(100% - 32px));
+
+            max-width: 760px;
+
+            max-height: min(85vh, 780px);
+
+            padding: 0;
+
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+
+            background: var(--surface);
+
+            color: var(--text);
+
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+
+        }
+
+        .ficha-dialog::backdrop {
+
+            background: rgba(15, 23, 42, 0.55);
+
+            backdrop-filter: blur(3px);
+
+        }
+
+        .ficha-header {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            justify-content: space-between;
+
+            gap: 16px;
+
+            padding: 24px 26px 20px;
+
+            border-bottom: 1px solid var(--border);
+
+        }
+
+        .ficha-header h2 {
+
+            margin: 0;
+
+            font-size: 20px;
+
+        }
+
+        .ficha-header p {
+
+            margin: 6px 0 0;
+
+            color: var(--text-secondary);
+
+            font-size: 13px;
+
+        }
+
+        .ficha-close-icon {
+
+            display: grid;
+
+            width: 36px;
+
+            height: 36px;
+
+            flex: 0 0 auto;
+
+            place-items: center;
+
+            border: 1px solid var(--border);
+
+            border-radius: 8px;
+
+            background: white;
+
+            color: var(--gray-dark);
+
+            font-size: 20px;
+
+            cursor: pointer;
+
+        }
+
+        .ficha-close-icon:hover {
+
+            background: var(--background);
+
+        }
+
+        .ficha-content {
+
+            display: grid;
+
+            gap: 18px;
+
+            max-height: calc(85vh - 160px);
+
+            overflow-y: auto;
+
+            padding: 22px 26px;
+
+        }
+
+        .ficha-section {
+
+            overflow: hidden;
+
+            border: 1px solid var(--border);
+
+            border-radius: 10px;
+
+            background: white;
+
+        }
+
+        .ficha-section h3 {
+
+            margin: 0;
+
+            padding: 13px 16px;
+
+            border-bottom: 1px solid var(--border);
+
+            background: #f8fafc;
+
+            color: var(--primary-dark);
+
+            font-size: 14px;
+
+        }
+
+        .ficha-fields {
+
+            display: grid;
+
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            gap: 0;
+
+        }
+
+        .ficha-field {
+
+            min-width: 0;
+
+            padding: 13px 16px;
+
+            border-bottom: 1px solid #edf0f4;
+
+        }
+
+        .ficha-field:nth-last-child(-n + 2) {
+
+            border-bottom: 0;
+
+        }
+
+        .ficha-field dt {
+
+            margin-bottom: 5px;
+
+            color: var(--text-secondary);
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            letter-spacing: 0.35px;
+
+            text-transform: uppercase;
+
+        }
+
+        .ficha-field dd {
+
+            margin: 0;
+
+            overflow-wrap: anywhere;
+
+            color: var(--text);
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            white-space: pre-wrap;
+
+        }
+
+        .ficha-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            padding: 16px 26px;
+
+            border-top: 1px solid var(--border);
+
+            background: #f8fafc;
+
+        }
+
+        .ficha-close-button {
+
+            border: 0;
+
+            border-radius: 7px;
+
+            padding: 10px 18px;
+
+            background: var(--primary);
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+        .ficha-close-button:hover {
+
+            background: var(--primary-dark);
+
+        }
+
+
+        /* =========================
+           DIVISOR
+        ========================= */
+
+        hr {
+
+            border: 0;
+
+            border-top:
+                1px solid var(--border);
+
+            margin:
+                5px 0 30px;
+
+        }
+
+
+        /* =========================
+           CONSULTA
+        ========================= */
+
+        .consulta-card {
+
+            background: white;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 28px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(15, 23, 42, 0.05);
+
+        }
+
+
+        .consulta-header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            padding-bottom: 20px;
+
+            border-bottom:
+                1px solid #edf0f4;
+
+            margin-bottom: 23px;
+
+        }
+
+
+        .consulta-icon {
+
+            width: 43px;
+
+            height: 43px;
+
+            background:
+                var(--primary-light);
+
+            color:
+                var(--primary);
+
+            border-radius: 9px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 21px;
+
+        }
+
+
+        .consulta-header h3 {
+
+            margin: 0;
+
+            font-size: 18px;
+
+        }
+
+
+        .consulta-header p {
+
+            margin:
+                4px 0 0;
+
+            color:
+                var(--text-secondary);
+
+            font-size: 13px;
+
+        }
+
+
+        /* =========================
+           CAMPOS
+        ========================= */
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 20px;
+
+        }
+
+
+        .form-group {
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+
+        .form-group.full {
+
+            grid-column:
+                1 / -1;
+
+        }
+
+
+        label {
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+            color: #334155;
+
+        }
+
+
+        input,
+        select,
+        textarea {
+
+            width: 100%;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 8px;
+
+            background: white;
+
+            color: var(--text);
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            outline: none;
+
+            transition: 0.2s;
+
+        }
+
+
+        input,
+        select {
+
+            height: 47px;
+
+            padding:
+                0 13px;
+
+        }
+
+
+        textarea {
+
+            min-height: 125px;
+
+            padding: 13px;
+
+            resize: vertical;
+
+        }
+
+
+        input::placeholder,
+        textarea::placeholder {
+
+            color: #94a3b8;
+
+        }
+
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+
+            border-color:
+                var(--primary);
+
+            box-shadow:
+                0 0 0 3px
+                rgba(37, 99, 235, 0.10);
+
+        }
+
+
+        /* =========================
+           BOTÃO SALVAR
+        ========================= */
+
+        .btn-salvar {
+
+            margin-top: 22px;
+
+            width: 100%;
+
+            height: 48px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background:
+                var(--primary);
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+        }
+
+
+        .btn-salvar:hover {
+
+            background:
+                var(--primary-dark);
+
+            transform:
+                translateY(-1px);
+
+        }
+
+
+        /* =========================
+           DECISÃO
+        ========================= */
+
+        #decisao {
+
+            margin-top: 25px;
+
+            padding:
+                22px;
+
+            background:
+                #f8fafc;
+
+            border:
+                1px solid #e2e8f0;
+
+            border-radius: 10px;
+
+        }
+
+
+        #decisao h3 {
+
+            margin:
+                0 0 15px;
+
+            font-size: 15px;
+
+        }
+
+
+        .btn-internar {
+
+            background:
+                var(--primary);
+
+            color: white;
+
+            border: none;
+
+            padding:
+                11px 18px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            margin-right: 8px;
+
+        }
+
+
+        .btn-internar:hover {
+
+            background:
+                var(--primary-dark);
+
+        }
+
+
+        .btn-liberar {
+
+            background:
+                var(--green);
+
+            color: white;
+
+            border: none;
+
+            padding:
+                11px 18px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+        }
+
+
+        .btn-liberar:hover {
+
+            background:
+                var(--green-dark);
+
+        }
+
+
+        /* =========================
+           VOLTAR
+        ========================= */
+
+        #voltar {
+
+            margin-top: 20px;
+
+        }
+
+
+        .btn-voltar {
+
+            background:
+                var(--gray);
+
+            color: white;
+
+            border: none;
+
+            padding:
+                10px 16px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+        }
+
+
+        .btn-voltar:hover {
+
+            background:
+                var(--gray-dark);
+
+        }
+
+
+        /* =========================
+           RODAPÉ
+        ========================= */
+
+        footer {
+
+            max-width: 1100px;
+
+            width:
+                calc(100% - 40px);
+
+            margin:
+                0 auto 30px;
+
+            padding-top: 20px;
+
+            border-top:
+                1px solid var(--border);
+
+            display: flex;
+
+            justify-content: space-between;
+
+            color: #94a3b8;
+
+            font-size: 11px;
+
+        }
+
+
+        /* =========================
+           RESPONSIVO
+        ========================= */
+
+        @media (max-width: 750px) {
+
+            .hospital-header {
+
+                padding:
+                    0 20px;
+
+            }
+
+
+            .status {
+
+                display: none;
+
+            }
+
+
+            .container {
+
+                width:
+                    calc(100% - 24px);
+
+                margin-top: 25px;
+
+            }
+
+
+            #triagens {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .form-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .form-group.full {
+
+                grid-column: auto;
+
+            }
+
+
+            .page-title {
+
+                align-items:
+                    flex-start;
+
+                flex-direction:
+                    column;
+
+            }
+
+
+            .doctor-status {
+
+                width: 100%;
+
+            }
+
+
+            footer {
+
+                width:
+                    calc(100% - 24px);
+
+                flex-direction:
+                    column;
+
+                gap: 8px;
+
+            }
+
+        }
+
+
+        @media (max-width: 430px) {
+
+            .hospital-header {
+
+                height: 68px;
+
+            }
+
+
+            .hospital-logo h1 {
+
+                font-size: 17px;
+
+            }
+
+
+            .hospital-logo span {
+
+                font-size: 10px;
+
+            }
+
+
+            .logo-icon {
+
+                width: 38px;
+
+                height: 38px;
+
+                font-size: 20px;
+
+            }
+
+
+            .consulta-card {
+
+                padding: 19px;
+
+            }
+
+
+            .card {
+
+                padding: 18px;
+
+            }
+
+            .ficha-header,
+            .ficha-content {
+
+                padding-right: 18px;
+
+                padding-left: 18px;
+
+            }
+
+            .ficha-fields {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .ficha-field:nth-last-child(-n + 2) {
+
+                border-bottom: 1px solid #edf0f4;
+
+            }
+
+            .ficha-field:last-child {
+
+                border-bottom: 0;
+
+            }
+
+            .ficha-footer {
+
+                padding: 14px 18px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- CABEÇALHO -->
+
+    <header class="hospital-header">
+
+        <div class="hospital-logo">
+
+            <div class="logo-icon">
+                ✚
+            </div>
+
+            <div>
+
+                <h1>
+                    Hospital
+                </h1>
+
+                <span>
+                    Painel Médico
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="status">
+
+            <span class="status-dot"></span>
+
+            Sistema Online
+
+        </div>
+
+    </header>
+
+
+
+    <main class="container">
+
+
+        <!-- TÍTULO -->
+
+        <div class="page-title">
+
+            <div>
+
+                <span class="section-label">
+                    ÁREA MÉDICA
+                </span>
+
+                <h2>
+                    🩺 Painel Médico
+                </h2>
+
+                <p>
+                    Acompanhe as triagens e realize o atendimento dos pacientes.
+                </p>
+
+            </div>
+
+
+            <div class="doctor-status">
+
+                <span></span>
+
+                Atendimento disponível
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TRIAGENS -->
+
+        <div id="triagens"></div>
+
+
+
+        <hr>
+
+
+
+        <!-- CONSULTA -->
+
+        <div class="consulta-card">
+
+
+            <div class="consulta-header">
+
+                <div class="consulta-icon">
+                    🩺
+                </div>
+
+                <div>
+
+                    <h3>
+                        Consulta Médica
+                    </h3>
+
+                    <p>
+                        Registre o diagnóstico, medicação e observações do atendimento.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="form-grid">
+
+
+                <!-- PACIENTE -->
+
+                <div class="form-group">
+
+                    <label for="paciente">
+                        Paciente
+                    </label>
+
+                    <input
+                        id="paciente"
+                        placeholder="Selecione um paciente"
+                        readonly
+                    >
+
+                </div>
+
+
+
+                <!-- DIAGNÓSTICO -->
+
+                <div class="form-group">
+
+                    <label for="diagnostico">
+                        Diagnóstico
+                    </label>
+
+                    <input
+                        id="diagnostico"
+                        placeholder="Digite o diagnóstico"
+                    >
+
+                </div>
+
+
+
+                <!-- MEDICAÇÃO -->
+
+                <div class="form-group">
+
+                    <label for="medicacao">
+                        Medicação (1 unidade será baixada ao salvar)
+                    </label>
+
+                    <select id="medicacao">
+
+                        <option value="">
+                            Selecione a medicação
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- OBSERVAÇÃO -->
+
+                <div class="form-group full">
+
+                    <label for="obs">
+                        Observações
+                    </label>
+
+                    <textarea
+                        id="obs"
+                        placeholder="Digite observações da consulta..."
+                    ></textarea>
+
+                </div>
+
+
+            </div>
+
+
+
+            <button
+                class="btn-salvar"
+                onclick="salvar()">
+
+                ✓ Salvar Consulta
+
+            </button>
+
+
+
+            <!-- DECISÃO -->
+
+            <div
+                id="decisao"
+                style="display:none">
+
+
+                <h3>
+                    Destino do paciente
+                </h3>
+
+
+                <button
+                    class="btn-internar"
+                    onclick="internar()">
+
+                    🏥 Internar
+
+                </button>
+
+
+                <button
+                    class="btn-liberar"
+                    onclick="liberar()">
+
+                    ✅ Liberar
+
+                </button>
+
+
+            </div>
+
+
+
+            <!-- VOLTAR -->
+
+            <div
+                id="voltar"
+                style="display:none">
+
+
+                <button
+                    class="btn-voltar"
+                    onclick="voltarMedico()">
+
+                    ⬅ Voltar
+
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- RODAPÉ -->
+
+    <footer>
+
+        <span>
+            © 2026 Sistema de Atendimento Hospitalar
+        </span>
+
+        <span>
+            Painel médico seguro e organizado
+        </span>
+
+    </footer>
+
+    <dialog
+        class="ficha-dialog"
+        id="ficha-dialog"
+        aria-labelledby="ficha-title">
+
+        <div class="ficha-header">
+
+            <div>
+                <h2 id="ficha-title">Ficha do paciente</h2>
+                <p id="ficha-subtitle">Informações registradas na triagem</p>
+            </div>
+
+            <button
+                class="ficha-close-icon"
+                type="button"
+                aria-label="Fechar ficha"
+                onclick="fecharFicha()">
+                ×
+            </button>
+
+        </div>
+
+        <div class="ficha-content" id="ficha-content"></div>
+
+        <div class="ficha-footer">
+
+            <button
+                class="ficha-close-button"
+                type="button"
+                onclick="fecharFicha()">
+                Fechar ficha
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+
+<script>
+
+
+let triagensCarregadas=[];
+let triagemSelecionadaId=null;
+
+
+
+function carregar(){
+
+
+    fetch("/triagens")
+
+
+    .then(r=>r.json())
+
+
+    .then(data=>{
+
+
+        triagensCarregadas=[];
+
+
+        const div=
+        document.getElementById("triagens");
+
+
+        div.innerHTML="";
+
+
+
+        data.forEach((t)=>{
+
+
+
+            if(
+                t.status==="liberado" ||
+                t.status==="internado"
+            ){
+
+                return;
+
+            }
+
+
+
+            const index =
+            triagensCarregadas.length;
+
+
+
+            triagensCarregadas.push(t);
+
+
+
+            div.innerHTML += `
+
+
+                <div class="card">
+
+
+                    <h3>
+                        👤 ${t.nome}
+                    </h3>
+
+
+                    <p>
+
+                        <b>Sintoma:</b>
+
+                        ${t.sintoma || t.sintomas || "Não informado"}
+
+                    </p>
+
+
+                    <p>
+
+                        <b>Temperatura:</b>
+
+                        ${t.temperatura || t.temp || "Não informada"} °C
+
+                    </p>
+
+
+                    <p>
+
+                        <b>Classificação:</b>
+
+                        <span class="${t.risco}">
+
+                            ${t.risco}
+
+                        </span>
+
+                    </p>
+
+
+                    <p>
+
+                        <b>Alergia:</b>
+
+                        ${t.alergia || "Nenhuma"}
+
+                    </p>
+
+
+                    <p>
+
+                        <b>Observação:</b>
+
+                        ${t.observacao || "Nenhuma"}
+
+                    </p>
+
+
+                    <br>
+
+
+                    <button
+                        onclick="selecionar(${index})">
+
+                        🩺 Atender
+
+                    </button>
+
+
+                    <br><br>
+
+
+                    <button
+                        onclick="verFicha(${index})">
+
+                        📄 Ver ficha do paciente
+
+                    </button>
+
+
+                </div>
+
+
+            `;
+
+
+        });
+
+
+    });
+
+
+}
+
+
+
+
+
+
+function selecionar(index){
+
+
+    const t =
+    triagensCarregadas[index];
+
+    triagemSelecionadaId=t.id;
+
+
+    document.getElementById("paciente").value =
+    t.nome;
+
+
+    document.getElementById("obs").value =
+    t.observacao || "";
+
+
+
+    if(
+        t.alergia &&
+        t.alergia !== "Nenhuma"
+    ){
+
+
+        alert(
+            "⚠️ Paciente possui alergia: "
+            +t.alergia
+        );
+
+
+    }
+
+
+}
+
+
+
+
+
+
+function verFicha(index){
+
+
+    const t =
+    triagensCarregadas[index];
+
+    if(!t){
+        alert("Não foi possível localizar os dados da triagem.");
+        return;
+    }
+
+    const valor = (campo, fallback = "Não informado") =>
+    t[campo] !== undefined &&
+    t[campo] !== null &&
+    t[campo] !== ""
+        ? t[campo]
+        : fallback;
+
+    const sinais = Array.isArray(t.sinais) && t.sinais.length
+        ? t.sinais.join(", ")
+        : "Nenhum";
+
+    const dataRegistro = t.createdAt
+        ? new Date(t.createdAt).toLocaleString("pt-BR")
+        : "Não informada";
+
+    document.getElementById("ficha-subtitle").textContent =
+        valor("nome", "Paciente") + " · Triagem " + dataRegistro;
+
+    const secoes = [
+        {
+            titulo: "Dados da triagem",
+            campos: [
+                ["Nome", valor("nome")],
+                ["Idade", valor("idade")],
+                ["Status", valor("status")],
+                ["Sintoma principal", valor("sintoma")],
+                ["Forma de chegada", valor("chegada")],
+                ["Início dos sintomas", valor("inicio")],
+                ["Intensidade da dor", valor("dor")],
+                ["Temperatura", valor("temperatura") === "Não informado" ? "Não informada" : valor("temperatura") + " °C"],
+                ["Pressão arterial", valor("pressao")],
+                ["Frequência cardíaca", valor("frequencia")],
+                ["Frequência respiratória", valor("respiratoria")],
+                ["Saturação de oxigênio", valor("saturacao")],
+                ["Alergias", valor("alergia", "Nenhuma")],
+                ["Medicamentos em uso", valor("medicamentos")],
+                ["Condições preexistentes", valor("condicoes")],
+                ["Gestação", valor("gestacao")],
+                ["Sinais de alerta", sinais],
+                ["Classificação de risco", valor("risco")],
+                ["Observações clínicas", valor("observacao", "Nenhuma")]
+            ]
+        },
+        {
+            titulo: "Responsável legal",
+            campos: [
+                ["Nome", valor("responsavel_nome")],
+                ["Parentesco", valor("responsavel_parentesco")],
+                ["Telefone", valor("responsavel_telefone")]
+            ]
+        }
+    ];
+
+    const conteudo = document.getElementById("ficha-content");
+    conteudo.replaceChildren();
+
+    secoes.forEach(secao => {
+        const elementoSecao = document.createElement("section");
+        elementoSecao.className = "ficha-section";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = secao.titulo;
+        elementoSecao.append(titulo);
+
+        const campos = document.createElement("dl");
+        campos.className = "ficha-fields";
+
+        secao.campos.forEach(([rotulo, texto]) => {
+            const campo = document.createElement("div");
+            campo.className = "ficha-field";
+
+            const nomeCampo = document.createElement("dt");
+            nomeCampo.textContent = rotulo;
+
+            const valorCampo = document.createElement("dd");
+            valorCampo.textContent = texto;
+
+            campo.append(nomeCampo, valorCampo);
+            campos.append(campo);
+        });
+
+        elementoSecao.append(campos);
+        conteudo.append(elementoSecao);
+    });
+
+    document.getElementById("ficha-dialog").showModal();
+
+
+}
+
+function fecharFicha(){
+    document.getElementById("ficha-dialog").close();
+}
+
+document.getElementById("ficha-dialog").addEventListener("click", event => {
+    if(event.target === event.currentTarget){
+        fecharFicha();
+    }
+});
+
+
+
+
+
+function carregarMedicacoes(){
+    const select = document.getElementById("medicacao");
+
+    fetch("/estoque")
+        .then(async resposta => {
+            if (!resposta.ok) {
+                throw new Error("Não foi possível consultar o estoque.");
+            }
+            return resposta.json();
+        })
+        .then(estoque => {
+            select.innerHTML = '<option value="">Selecione a medicação</option>';
+
+            estoque
+                .filter(medicamento => Number.isInteger(medicamento.quantidade) && medicamento.quantidade > 0)
+                .forEach(medicamento => {
+                const option = document.createElement("option");
+                option.value = medicamento.id;
+                option.textContent = `${medicamento.nome} — ${medicamento.quantidade} ${medicamento.unidade}`;
+                select.appendChild(option);
+            });
+        })
+        .catch(erro => {
+            console.error("Erro ao carregar medicamentos:", erro);
+            select.innerHTML = '<option value="">Erro ao carregar o estoque</option>';
+        });
+}
+
+
+
+
+
+
+function salvar(){
+    const paciente = document.getElementById("paciente").value;
+    const diagnostico = document.getElementById("diagnostico").value;
+    const medicacaoId = document.getElementById("medicacao").value;
+    const obs = document.getElementById("obs").value;
+
+    if (!paciente) {
+        alert("Selecione um paciente.");
+        return;
+    }
+
+    fetch("/consulta", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            paciente,
+            diagnostico,
+            medicacaoId,
+            obs
+        })
+    })
+        .then(async resposta => {
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Erro ao salvar consulta.");
+            }
+            return dados;
+        })
+        .then(() => {
+            alert("Consulta salva!");
+            document.getElementById("decisao").style.display = "block";
+            carregarMedicacoes();
+        })
+        .catch(erro => {
+            alert(erro.message || "Erro ao salvar consulta.");
+        });
+}
+
+
+
+
+
+
+function internar(){
+
+
+
+    const paciente =
+    document.getElementById("paciente").value;
+
+
+
+    fetch("/internar",{
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json"
+
+        },
+
+        body:JSON.stringify({
+
+            paciente
+
+        })
+
+    })
+
+
+    .then(r=>r.json())
+
+
+    .then(()=>{
+
+
+        alert("🏥 Paciente internado");
+
+
+        limparTela();
+
+
+        carregar();
+
+
+    });
+
+
+}
+
+
+
+
+
+
+function liberar(){
+
+    const paciente =
+    document.getElementById("paciente").value;
+
+    if(!paciente){
+
+        alert("Selecione um paciente.");
+
+        return;
+
+    }
+
+    fetch("/liberar",{
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json"
+
+        },
+
+        body:JSON.stringify({
+
+            paciente,
+            triagemId:triagemSelecionadaId
+
+        })
+
+    })
+
+    .then(async r=>{
+
+        const data=await r.json();
+
+        if(!r.ok){
+            throw new Error(data.erro || "Erro ao liberar paciente");
+        }
+
+        return data;
+
+    })
+
+    .then(()=>{
+
+        alert("✅ Paciente liberado");
+
+        // Limpa a ficha selecionada
+        limparTela();
+
+        // Atualiza a lista
+        // O paciente liberado não aparecerá mais
+        carregar();
+
+    })
+
+    .catch(()=>{
+
+        alert("❌ Erro ao liberar paciente");
+
+    });
+
+}
+
+
+
+
+
+
+function limparTela(){
+
+
+    triagemSelecionadaId=null;
+
+
+    document.getElementById(
+        "paciente"
+    ).value="";
+
+
+    document.getElementById(
+        "diagnostico"
+    ).value="";
+
+
+    document.getElementById(
+        "medicacao"
+    ).value="";
+
+
+    document.getElementById(
+        "obs"
+    ).value="";
+
+
+
+    document.getElementById(
+        "decisao"
+    ).style.display="none";
+
+
+
+    document.getElementById(
+        "voltar"
+    ).style.display="block";
+
+
+}
+
+
+
+
+
+
+function voltarMedico(){
+
+
+    document.getElementById(
+        "voltar"
+    ).style.display="none";
+
+
+    carregar();
+
+
+}
+
+
+
+
+
+
+carregar();
+
+
+carregarMedicacoes();
+
+
+</script>
+
+
+</body>
+
+</html>

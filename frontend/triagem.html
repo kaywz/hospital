@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Triagem Hospitalar</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+
+            --background: #f4f7fb;
+            --surface: #ffffff;
+
+            --text: #172033;
+            --text-secondary: #64748b;
+
+            --border: #dbe2ea;
+
+            --green: #16a34a;
+            --green-dark: #15803d;
+
+            --cyan: #0891b2;
+            --cyan-dark: #0e7490;
+
+            --gray: #64748b;
+            --gray-dark: #475569;
+
+            --red: #dc2626;
+            --red-light: #fee2e2;
+
+            --orange: #ea580c;
+            --orange-light: #ffedd5;
+
+            --yellow: #d97706;
+            --yellow-light: #fef3c7;
+
+            --green-risk: #15803d;
+            --green-light: #dcfce7;
+
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        /* CABEÇALHO */
+
+        .hospital-header {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 45px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .hospital-logo {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .hospital-logo h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .hospital-logo span {
+            display: block;
+            margin-top: 3px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        /* CONTAINER */
+
+        .container {
+            width: calc(100% - 40px);
+            max-width: 1050px;
+            margin: 38px auto 50px;
+        }
+
+        /* TÍTULO */
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .page-title h2 {
+            margin: 6px 0 5px;
+            font-size: 28px;
+        }
+
+        .page-title p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* BOTÃO TV */
+
+        .btn-abrir-tv {
+            border: none;
+            background: var(--cyan);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-abrir-tv:hover {
+            background: var(--cyan-dark);
+            transform: translateY(-1px);
+        }
+
+        /* FILA */
+
+        .pacientes-fila {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .fila-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .fila-header h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .fila-header span {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        #fila-pacientes {
+            min-height: 45px;
+        }
+
+        #fila-pacientes p {
+            color: #94a3b8;
+            text-align: center;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .fila-vazia {
+            padding: 18px;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            color: #94a3b8;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .fila-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            color: var(--text);
+            transition: 0.2s;
+        }
+
+        .fila-item:hover,
+        .fila-item.ativo {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .fila-selecionar {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .fila-excluir {
+            flex: 0 0 auto;
+            padding: 8px 11px;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            background: #fff;
+            color: #b91c1c;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .fila-excluir:hover {
+            background: #fef2f2;
+        }
+
+        .fila-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .fila-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .fila-item strong {
+            display: block;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .fila-item small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .risco-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .risco-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .risco-badge.vermelho {
+            color: var(--red);
+            background: var(--red-light);
+        }
+
+        .risco-badge.laranja {
+            color: var(--orange);
+            background: var(--orange-light);
+        }
+
+        .risco-badge.amarelo {
+            color: var(--yellow);
+            background: var(--yellow-light);
+        }
+
+        .risco-badge.verde {
+            color: var(--green-risk);
+            background: var(--green-light);
+        }
+
+        .risco-badge.azul {
+            color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        .btn-atualizar {
+            margin-top: 15px;
+            background: var(--gray);
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-atualizar:hover {
+            background: var(--gray-dark);
+        }
+
+        /* CARD TRIAGEM */
+
+        .triagem-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #edf0f4;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .card-header p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* FORMULÁRIO */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label,
+        .field-legend {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        label span,
+        .required {
+            color: var(--red);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input,
+        select {
+            height: 47px;
+            padding: 0 13px;
+        }
+
+        textarea {
+            min-height: 125px;
+            resize: vertical;
+            padding: 13px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .form-info {
+            margin-top: 7px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* SEÇÕES ADICIONAIS */
+
+        .form-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        .section-title-form {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 18px;
+            font-size: 14px;
+        }
+
+        .section-number {
+            width: 25px;
+            height: 25px;
+            border-radius: 5px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .checks-fieldset {
+            border: 0;
+            padding: 0;
+            margin: 22px 0 0;
+        }
+
+        .checks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .check-item input {
+            width: 16px;
+            height: 16px;
+            min-height: 16px;
+            margin: 0;
+            flex: none;
+            accent-color: var(--primary);
+        }
+
+        /* CLASSIFICAÇÃO */
+
+        .risk-fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .risk-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .risk-option {
+            position: relative;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .risk-option input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .risk-face {
+            min-height: 85px;
+            padding: 9px 4px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: white;
+        }
+
+        .risk-option input:checked + .risk-face {
+            border-color: currentColor;
+            background: var(--risk-background);
+        }
+
+        .risk-option:hover .risk-face {
+            border-color: currentColor;
+        }
+
+        .risk-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: currentColor;
+            margin-bottom: 7px;
+        }
+
+        .risk-face strong {
+            font-size: 11px;
+        }
+
+        .risk-face small {
+            margin-top: 3px;
+            color: var(--text-secondary);
+            font-size: 10px;
+        }
+
+        .risk-option.vermelho {
+            color: var(--red);
+            --risk-background: var(--red-light);
+        }
+
+        .risk-option.laranja {
+            color: var(--orange);
+            --risk-background: var(--orange-light);
+        }
+
+        .risk-option.amarelo {
+            color: var(--yellow);
+            --risk-background: var(--yellow-light);
+        }
+
+        .risk-option.verde {
+            color: var(--green-risk);
+            --risk-background: var(--green-light);
+        }
+
+        .risk-option.azul {
+            color: var(--blue);
+            --risk-background: var(--blue-light);
+        }
+
+        .risk-hint {
+            margin: 13px 0 0;
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .responsavel-section {
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            background: #eff6ff;
+        }
+
+        .responsavel-section h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        .responsavel-section p {
+            margin: 0 0 18px;
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .risk-auto-status {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* RESULTADO */
+
+        #resultado {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            display: none;
+        }
+
+        #resultado.vermelho {
+            display: block;
+            background: var(--red-light);
+            color: var(--red);
+            border: 1px solid #fecaca;
+        }
+
+        #resultado.laranja {
+            display: block;
+            background: var(--orange-light);
+            color: var(--orange);
+            border: 1px solid #fed7aa;
+        }
+
+        #resultado.amarelo {
+            display: block;
+            background: var(--yellow-light);
+            color: var(--yellow);
+            border: 1px solid #fde68a;
+        }
+
+        #resultado.verde {
+            display: block;
+            background: var(--green-light);
+            color: var(--green-risk);
+            border: 1px solid #bbf7d0;
+        }
+
+        #resultado.azul {
+            display: block;
+            background: var(--blue-light);
+            color: var(--blue);
+            border: 1px solid #bfdbfe;
+        }
+
+        /* RODAPÉ DO FORMULÁRIO */
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        .security {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .security-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .security strong {
+            display: block;
+            color: #475569;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .security p {
+            margin: 0;
+            font-size: 11px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 9px;
+        }
+
+        .btn-limpar {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            padding: 13px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-limpar:hover {
+            background: #f8fafc;
+        }
+
+        .btn-salvar {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-salvar:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .feedback {
+            margin: 16px 0 0;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .feedback.success {
+            color: var(--green-dark);
+            font-weight: bold;
+        }
+
+        /* PRÓXIMA ETAPA */
+
+        .next-step {
+            margin-top: 20px;
+            background: var(--primary-light);
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .next-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .next-step strong {
+            font-size: 13px;
+        }
+
+        .next-step p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* RODAPÉ */
+
+        footer {
+            max-width: 1050px;
+            width: calc(100% - 40px);
+            margin: 0 auto 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* RESPONSIVO */
+
+        @media (max-width: 700px) {
+
+            .hospital-header {
+                padding: 0 20px;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .page-title {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title h2 {
+                font-size: 24px;
+            }
+
+            .btn-abrir-tv {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .vitals-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .risk-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .checks {
+                grid-template-columns: 1fr;
+            }
+
+            .form-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .btn-limpar,
+            .btn-salvar {
+                width: 100%;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 430px) {
+
+            .hospital-header {
+                height: 68px;
+            }
+
+            .hospital-logo h1 {
+                font-size: 17px;
+            }
+
+            .hospital-logo span {
+                font-size: 10px;
+            }
+
+            .logo-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 21px;
+            }
+
+            .container {
+                width: calc(100% - 24px);
+            }
+
+            .triagem-card,
+            .pacientes-fila {
+                padding: 18px;
+            }
+
+            .fila-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .fila-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .vitals-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .risk-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .next-step {
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+
+    <header class="hospital-header">
+
+        <div class="hospital-logo">
+
+            <div class="logo-icon">✚</div>
+
+            <div>
+                <h1>Hospital</h1>
+                <span>Triagem Hospitalar</span>
+            </div>
+
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            Sistema Online
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- TÍTULO -->
+
+        <div class="page-title">
+
+            <div>
+                <span class="section-label">ATENDIMENTO</span>
+
+                <h2>Triagem Hospitalar</h2>
+
+                <p>
+                    Avalie os sintomas e registre as informações do paciente.
+                </p>
+            </div>
+
+            <button
+                class="btn-abrir-tv"
+                onclick="window.open('tv.html','_blank')">
+
+                📺 Abrir tela da TV
+
+            </button>
+
+        </div>
+
+
+        <!-- FILA DE PACIENTES -->
+
+        <div class="pacientes-fila">
+
+            <div class="fila-header">
+
+                <h3>
+                    Pacientes cadastrados no atendimento
+                </h3>
+
+                <span>
+                    Clique no paciente para atendimento
+                </span>
+
+            </div>
+
+
+            <div id="fila-pacientes">
+
+                <div class="fila-vazia">
+                    Nenhum paciente na fila.
+                </div>
+
+            </div>
+
+
+            <button
+                class="btn-atualizar"
+                onclick="carregarPacientes()">
+
+                ↻ Atualizar fila
+
+            </button>
+
+        </div>
+
+
+        <!-- FORMULÁRIO -->
+
+        <div class="triagem-card">
+
+            <div class="card-header">
+
+                <div class="card-icon">
+                    🩺
+                </div>
+
+                <div>
+
+                    <h3 id="titulo-formulario">
+                        Avaliação do Paciente
+                    </h3>
+
+                    <p>
+                        Preencha os dados clínicos para classificação de risco.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form id="triagem-form" autocomplete="off">
+
+                <div class="form-grid">
+
+                    <!-- NOME -->
+
+                    <div class="form-group full">
+
+                        <label for="nome">
+                            Nome do paciente <span>*</span>
+                        </label>
+
+                        <input
+                            id="nome"
+                            name="nome"
+                            required
+                            maxlength="120"
+                            placeholder="Digite o nome do paciente"
+                            autocomplete="name"
+                        >
+
+                    </div>
+
+
+                    <!-- IDADE -->
+
+                    <div class="form-group">
+
+                        <label for="idade">
+                            Idade <span>*</span>
+                        </label>
+
+                        <input
+                            id="idade"
+                            name="idade"
+                            type="number"
+                            min="0"
+                            max="120"
+                            required
+                            placeholder="Ex.: 35"
+                        >
+
+                    </div>
+
+
+                    <!-- SINTOMA -->
+
+                    <div class="form-group">
+
+                        <label for="sintoma">
+                            Principal sintoma <span>*</span>
+                        </label>
+
+                        <select id="sintoma" name="sintoma" required>
+
+                            <option value="">
+                                Selecione
+                            </option>
+
+                            <option value="dor_abdominal">
+                                Dor abdominal
+                            </option>
+
+                            <option value="dor_cabeca">
+                                Dor de cabeça
+                            </option>
+
+                            <option value="dor_toracica">
+                                Dor torácica
+                            </option>
+
+                            <option value="dor_leve">
+                                Dor leve
+                            </option>
+
+                            <option value="resfriado">
+                                Resfriado
+                            </option>
+
+                            <option value="coriza">
+                                Coriza
+                            </option>
+
+                            <option value="tosse">
+                                Tosse / sintomas respiratórios
+                            </option>
+
+                            <option value="febre">
+                                Febre
+                            </option>
+
+                            <option value="vomito">
+                                Vômito
+                            </option>
+
+                            <option value="diarreia">
+                                Diarreia
+                            </option>
+
+                            <option value="falta_ar_moderada">
+                                Falta de ar moderada
+                            </option>
+
+                            <option value="falta_ar_grave">
+                                Falta de ar grave
+                            </option>
+
+                            <option value="infarto">
+                                Suspeita de infarto
+                            </option>
+
+                            <option value="avc">
+                                Suspeita de AVC
+                            </option>
+
+                            <option value="convulsao">
+                                Convulsão
+                            </option>
+
+                            <option value="hemorragia">
+                                Hemorragia / sangramento
+                            </option>
+
+                            <option value="alergia">
+                                Reação alérgica
+                            </option>
+
+                            <option value="trauma">
+                                Trauma / queda
+                            </option>
+
+                            <option value="outro">
+                                Outro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- FORMA DE CHEGADA -->
+
+                    <div class="form-group">
+
+                        <label for="chegada">
+                            Forma de chegada
+                        </label>
+
+                        <select id="chegada" name="chegada">
+
+                            <option value="">
+                                Selecione
+                            </option>
+
+                            <option value="demanda_espontanea">
+                                Demanda espontânea
+                            </option>
+
+                            <option value="ambulancia">
+                                Ambulância
+                            </option>
+
+                            <option value="encaminhamento">
+                                Encaminhamento
+                            </option>
+
+                            <option value="outro">
+                                Outro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- INÍCIO DOS SINTOMAS -->
+
+                    <div class="form-group">
+
+                        <label for="inicio">
+                            Início dos sintomas
+                        </label>
+
+                        <input
+                            id="inicio"
+                            name="inicio"
+                            maxlength="80"
+                            placeholder="Ex.: há 2 horas"
+                        >
+
+                    </div>
+
+
+                    <!-- INTENSIDADE DA DOR -->
+
+                    <div class="form-group">
+
+                        <label for="dor">
+                            Intensidade da dor (0–10)
+                        </label>
+
+                        <input
+                            id="dor"
+                            name="dor"
+                            type="number"
+                            min="0"
+                            max="10"
+                            placeholder="0 a 10"
+                        >
+
+                    </div>
+
+
+                    <!-- TEMPERATURA -->
+
+                    <div class="form-group">
+
+                        <label for="temp">
+                            Temperatura
+                        </label>
+
+                        <input
+                            id="temp"
+                            name="temperatura"
+                            type="number"
+                            min="25"
+                            max="45"
+                            placeholder="Ex.: 36.5"
+                            step="0.1"
+                        >
+
+                        <span class="form-info">
+                            Temperatura em °C
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRESSÃO -->
+
+                    <div class="form-group">
+
+                        <label for="pressao">
+                            Pressão arterial
+                        </label>
+
+                        <input
+                            id="pressao"
+                            name="pressao"
+                            maxlength="20"
+                            placeholder="Ex.: 120/80"
+                        >
+
+                        <span class="form-info">
+                            Pressão em mmHg
+                        </span>
+
+                    </div>
+
+
+                    <!-- FREQUÊNCIA CARDÍACA -->
+
+                    <div class="form-group">
+
+                        <label for="frequencia">
+                            Frequência cardíaca
+                        </label>
+
+                        <input
+                            id="frequencia"
+                            name="frequencia"
+                            type="number"
+                            min="0"
+                            max="300"
+                            placeholder="Ex.: 80"
+                        >
+
+                        <span class="form-info">
+                            Batimentos por minuto (bpm)
+                        </span>
+
+                    </div>
+
+
+                    <!-- FREQUÊNCIA RESPIRATÓRIA -->
+
+                    <div class="form-group">
+
+                        <label for="respiratoria">
+                            Frequência respiratória
+                        </label>
+
+                        <input
+                            id="respiratoria"
+                            name="respiratoria"
+                            type="number"
+                            min="0"
+                            max="100"
+                            placeholder="Ex.: 18"
+                        >
+
+                        <span class="form-info">
+                            Incursões por minuto (irpm)
+                        </span>
+
+                    </div>
+
+
+                    <!-- SATURAÇÃO -->
+
+                    <div class="form-group">
+
+                        <label for="saturacao">
+                            Saturação de O₂
+                        </label>
+
+                        <input
+                            id="saturacao"
+                            name="saturacao"
+                            type="number"
+                            min="0"
+                            max="100"
+                            placeholder="Ex.: 98"
+                        >
+
+                        <span class="form-info">
+                            Saturação em %
+                        </span>
+
+                    </div>
+
+
+                    <!-- ALERGIA -->
+
+                    <div class="form-group">
+
+                        <label for="alergia">
+                            Alergias conhecidas
+                        </label>
+
+                        <input
+                            id="alergia"
+                            name="alergia"
+                            maxlength="150"
+                            placeholder="Ex.: penicilina ou nenhuma"
+                        >
+
+                    </div>
+
+
+                    <!-- MEDICAMENTOS -->
+
+                    <div class="form-group">
+
+                        <label for="medicamentos">
+                            Medicamentos em uso
+                        </label>
+
+                        <input
+                            id="medicamentos"
+                            name="medicamentos"
+                            maxlength="150"
+                            placeholder="Informe os medicamentos"
+                        >
+
+                    </div>
+
+
+                    <!-- CONDIÇÕES -->
+
+                    <div class="form-group">
+
+                        <label for="condicoes">
+                            Condições preexistentes
+                        </label>
+
+                        <input
+                            id="condicoes"
+                            name="condicoes"
+                            maxlength="150"
+                            placeholder="Ex.: diabetes, hipertensão"
+                        >
+
+                    </div>
+
+
+                    <!-- GESTAÇÃO -->
+
+                    <div class="form-group">
+
+                        <label for="gestacao">
+                            Gestação (se aplicável)
+                        </label>
+
+                        <select
+                            id="gestacao"
+                            name="gestacao"
+                        >
+
+                            <option value="">
+                                Selecione
+                            </option>
+
+                            <option value="nao_se_aplica">
+                                Não se aplica
+                            </option>
+
+                            <option value="nao">
+                                Não
+                            </option>
+
+                            <option value="sim">
+                                Sim
+                            </option>
+
+                            <option value="nao_informado">
+                                Não informado
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- OBSERVAÇÃO -->
+
+                    <div class="form-group full">
+
+                        <label for="observacao">
+                            Observações clínicas
+                        </label>
+
+                        <textarea
+                            id="observacao"
+                            name="observacao"
+                            maxlength="2000"
+                            placeholder="Digite informações importantes sobre o paciente..."
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- RESPONSÁVEL LEGAL: APARECE AUTOMATICAMENTE PARA MENORES -->
+                <section id="responsavel-section" class="responsavel-section" hidden>
+                    <h3>Dados do responsável legal</h3>
+                    <p>
+                        Como o paciente tem menos de 18 anos, preencha os dados do pai, mãe
+                        ou responsável legal. Esta seção aparece automaticamente conforme a idade informada.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="responsavel_nome">Nome completo do responsável <span>*</span></label>
+                            <input id="responsavel_nome" name="responsavel_nome" maxlength="120"
+                                   placeholder="Nome do pai, mãe ou responsável">
+                        </div>
+                        <div class="form-group">
+                            <label for="responsavel_parentesco">Vínculo com o paciente <span>*</span></label>
+                            <select id="responsavel_parentesco" name="responsavel_parentesco">
+                                <option value="">Selecione</option>
+                                <option value="Mãe">Mãe</option>
+                                <option value="Pai">Pai</option>
+                                <option value="Responsável legal">Responsável legal</option>
+                                <option value="Outro responsável autorizado">Outro responsável autorizado</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label for="responsavel_telefone">Telefone para contato <span>*</span></label>
+                            <input id="responsavel_telefone" name="responsavel_telefone" type="tel"
+                                   maxlength="30" placeholder="(00) 00000-0000">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SINAIS DE ALERTA -->
+
+                <div class="form-section">
+
+                    <h3 class="section-title-form">
+                        <span class="section-number">01</span>
+                        Sinais de alerta
+                    </h3>
+
+                    <fieldset class="checks-fieldset">
+
+                        <legend class="field-legend">
+                            Sinais relatados ou observados
+                        </legend>
+
+                        <div class="checks">
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Dor torácica"
+                                >
+                                Dor torácica
+                            </label>
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Dificuldade respiratória"
+                                >
+                                Dificuldade respiratória
+                            </label>
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Alteração de consciência"
+                                >
+                                Alteração de consciência
+                            </label>
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Sangramento ativo"
+                                >
+                                Sangramento ativo
+                            </label>
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Convulsão"
+                                >
+                                Convulsão
+                            </label>
+
+                            <label class="check-item">
+                                <input
+                                    type="checkbox"
+                                    name="sinais"
+                                    value="Sinais de AVC"
+                                >
+                                Sinais de AVC
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                </div>
+
+
+                <!-- CLASSIFICAÇÃO DE RISCO -->
+
+                <div class="form-section">
+
+                    <h3 class="section-title-form">
+                        <span class="section-number">02</span>
+                        Classificação de risco
+                    </h3>
+
+                    <fieldset class="risk-fieldset">
+
+                        <legend class="field-legend">
+                            Classificação sugerida automaticamente pelo sistema
+                        </legend>
+
+                        <div class="risk-options">
+
+                            <label class="risk-option vermelho">
+
+                                <input type="radio" name="risco" value="vermelho" tabindex="-1" aria-label="Risco vermelho" disabled>
+
+                                <span class="risk-face">
+
+                                    <span class="risk-dot"></span>
+
+                                    <strong>Vermelho</strong>
+
+                                    <small>Imediato</small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="risk-option laranja">
+
+                                <input type="radio" name="risco" value="laranja" tabindex="-1" aria-label="Risco laranja" disabled>
+
+                                <span class="risk-face">
+
+                                    <span class="risk-dot"></span>
+
+                                    <strong>Laranja</strong>
+
+                                    <small>Muito urgente</small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="risk-option amarelo">
+
+                                <input type="radio" name="risco" value="amarelo" tabindex="-1" aria-label="Risco amarelo" disabled>
+
+                                <span class="risk-face">
+
+                                    <span class="risk-dot"></span>
+
+                                    <strong>Amarelo</strong>
+
+                                    <small>Urgente</small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="risk-option verde">
+
+                                <input type="radio" name="risco" value="verde" tabindex="-1" aria-label="Risco verde" disabled>
+
+                                <span class="risk-face">
+
+                                    <span class="risk-dot"></span>
+
+                                    <strong>Verde</strong>
+
+                                    <small>Pouco urgente</small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="risk-option azul">
+
+                                <input type="radio" name="risco" value="azul" tabindex="-1" aria-label="Risco azul" disabled>
+
+                                <span class="risk-face">
+
+                                    <span class="risk-dot"></span>
+
+                                    <strong>Azul</strong>
+
+                                    <small>Não urgente</small>
+
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                    <div id="risco-auto-status" class="risk-auto-status" role="status">
+                        Preencha idade, sintoma e os sinais observados para gerar uma sugestão automática.
+                    </div>
+
+                    <p class="risk-hint">
+                        A classificação exibida é uma sugestão demonstrativa baseada em regras simples.
+                        Ela não substitui protocolos oficiais nem a avaliação de um profissional habilitado.
+                        Não utilize este protótipo para decidir ou atrasar atendimento real.
+                    </p>
+
+                </div>
+
+
+                <!-- RESULTADO -->
+
+                <div id="resultado"></div>
+
+
+                <!-- FEEDBACK -->
+
+                <p
+                    class="feedback"
+                    id="feedback"
+                    role="status"
+                >
+                    Campos com * são obrigatórios. Os registros desta fila são temporários nesta página.
+                </p>
+
+
+                <!-- RODAPÉ DO FORM -->
+
+                <div class="form-footer">
+
+                    <div class="security">
+
+                        <div class="security-icon">
+                            🔒
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Dados protegidos
+                            </strong>
+
+                            <p>
+                                Informações utilizadas para o atendimento.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-buttons">
+
+                        <button
+                            type="button"
+                            class="btn-limpar"
+                            id="btn-limpar"
+                        >
+                            Limpar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-salvar"
+                            id="btn-salvar"
+                        >
+                            ✓ Salvar Triagem
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- PRÓXIMA ETAPA -->
+
+        <div class="next-step">
+
+            <div class="next-icon">
+                →
+            </div>
+
+            <div>
+
+                <strong>
+                    Próxima etapa: Atendimento Médico
+                </strong>
+
+                <p>
+                    Após salvar a triagem, o paciente será encaminhado
+                    automaticamente para a tela do médico.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <footer>
+
+        <span>
+            © 2026 Sistema de Atendimento Hospitalar
+        </span>
+
+        <span>
+            Triagem segura e organizada
+        </span>
+
+    </footer>
+
+
+<script>
+
+"use strict";
+
+
+/*
+|--------------------------------------------------------------------------
+| CONFIGURAÇÕES
+|--------------------------------------------------------------------------
+*/
+
+const API_URL = "http://localhost:3000/triagem";
+const PACIENTES_URL = "http://localhost:3000/atendimento";
+const TV_URL = "http://localhost:3000/tv/chamada";
+
+
+const nomesRisco = {
+    vermelho: "Vermelho",
+    laranja: "Laranja",
+    amarelo: "Amarelo",
+    verde: "Verde",
+    azul: "Azul"
+};
+
+
+/*
+|--------------------------------------------------------------------------
+| ESTADO TEMPORÁRIO DA PÁGINA
+|--------------------------------------------------------------------------
+*/
+
+const pacientes = [];
+
+let pacienteEditando = null;
+
+let sequencia = 0;
+
+
+/*
+|--------------------------------------------------------------------------
+| ELEMENTOS
+|--------------------------------------------------------------------------
+*/
+
+const form = document.getElementById("triagem-form");
+
+const fila = document.getElementById("fila-pacientes");
+
+const resultado = document.getElementById("resultado");
+
+const feedback = document.getElementById("feedback");
+
+const tituloFormulario =
+    document.getElementById("titulo-formulario");
+
+const botaoSalvar =
+    document.getElementById("btn-salvar");
+
+const campoIdade = document.getElementById("idade");
+const campoSintoma = document.getElementById("sintoma");
+const secaoResponsavel = document.getElementById("responsavel-section");
+const campoResponsavelNome = document.getElementById("responsavel_nome");
+const campoResponsavelParentesco = document.getElementById("responsavel_parentesco");
+const campoResponsavelTelefone = document.getElementById("responsavel_telefone");
+const statusRiscoAutomatico = document.getElementById("risco-auto-status");
+
+const sinaisDeAlertaGraves = [
+    "Dor torácica",
+    "Dificuldade respiratória",
+    "Alteração de consciência",
+    "Sangramento ativo",
+    "Convulsão",
+    "Sinais de AVC"
+];
+
+function atualizarSecaoResponsavel() {
+    const idade = campoIdade.value === "" ? null : Number(campoIdade.value);
+    const menor = idade !== null && Number.isFinite(idade) && idade < 18;
+
+    secaoResponsavel.hidden = !menor;
+    campoResponsavelNome.required = menor;
+    campoResponsavelParentesco.required = menor;
+    campoResponsavelTelefone.required = menor;
+
+    if (!menor) {
+        campoResponsavelNome.value = "";
+        campoResponsavelParentesco.value = "";
+        campoResponsavelTelefone.value = "";
+    }
+}
+
+function calcularSugestaoRisco() {
+    const sintoma = campoSintoma.value;
+    const sinais = Array.from(form.querySelectorAll('[name="sinais"]:checked'))
+        .map(campo => campo.value);
+    const dor = Number(document.getElementById("dor").value);
+    const temperatura = Number(document.getElementById("temp").value);
+    const saturacao = Number(document.getElementById("saturacao").value);
+
+    // Regras simplificadas apenas para demonstração de interface, não para uso clínico.
+    let risco = "";
+
+    if (
+        ["infarto", "avc", "convulsao", "hemorragia", "falta_ar_grave"].includes(sintoma) ||
+        sinais.includes("Alteração de consciência") ||
+        sinais.includes("Sinais de AVC") ||
+        sinais.includes("Sangramento ativo")
+    ) {
+        risco = "vermelho";
+    } else if (
+        sintoma === "dor_toracica" ||
+        sintoma === "falta_ar_moderada" ||
+        sinais.includes("Dor torácica") ||
+        sinais.includes("Dificuldade respiratória") ||
+        (document.getElementById("saturacao").value !== "" && saturacao < 92) ||
+        (document.getElementById("temp").value !== "" && temperatura >= 40) ||
+        (document.getElementById("dor").value !== "" && dor >= 8) ||
+        sinais.includes("Convulsão")
+    ) {
+        risco = "laranja";
+    } else if (
+        ["febre", "vomito", "diarreia", "alergia", "trauma", "dor_abdominal", "dor_cabeca"].includes(sintoma) ||
+        (document.getElementById("temp").value !== "" && temperatura >= 38.5) ||
+        (document.getElementById("dor").value !== "" && dor >= 4)
+    ) {
+        risco = "amarelo";
+    } else if (["dor_leve", "resfriado", "coriza", "tosse"].includes(sintoma)) {
+        risco = "verde";
+    } else if (sintoma === "outro") {
+        risco = "";
+    }
+
+    form.querySelectorAll('[name="risco"]').forEach(radio => {
+        radio.checked = radio.value === risco;
+    });
+
+    if (!risco) {
+        limparResultado();
+        statusRiscoAutomatico.textContent =
+            "Ainda não foi possível sugerir uma classificação. Selecione um sintoma e registre os sinais observados.";
+        return "";
+    }
+
+    const texto = "Sugestão automática: " + nomesRisco[risco] +
+        ". Confirme conforme o protocolo institucional e a avaliação profissional.";
+    statusRiscoAutomatico.textContent = texto;
+    mostrarResultado(risco, texto);
+    return risco;
+}
+
+campoIdade.addEventListener("input", atualizarSecaoResponsavel);
+campoSintoma.addEventListener("change", calcularSugestaoRisco);
+form.querySelectorAll('[name="sinais"]').forEach(campo =>
+    campo.addEventListener("change", calcularSugestaoRisco)
+);
+["dor", "temp", "saturacao"].forEach(id =>
+    document.getElementById(id).addEventListener("input", calcularSugestaoRisco)
+);
+
+
+/*
+|--------------------------------------------------------------------------
+| FUNÇÃO PARA LIMPAR O RESULTADO
+|--------------------------------------------------------------------------
+*/
+
+function limparResultado() {
+
+    resultado.className = "";
+
+    resultado.textContent = "";
+
+    resultado.style.display = "none";
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| FUNÇÃO PARA LIMPAR FORMULÁRIO
+|--------------------------------------------------------------------------
+*/
+
+function limparFormulario(mostrarMensagem = true) {
+
+    form.reset();
+    atualizarSecaoResponsavel();
+    statusRiscoAutomatico.textContent =
+        "Preencha idade, sintoma e os sinais observados para gerar uma sugestão automática.";
+
+    pacienteEditando = null;
+
+    tituloFormulario.textContent =
+        "Avaliação do Paciente";
+
+    botaoSalvar.textContent =
+        "✓ Salvar Triagem";
+
+    limparResultado();
+
+    if (mostrarMensagem) {
+
+        feedback.textContent =
+            "Campos com * são obrigatórios. Os registros desta fila são temporários nesta página.";
+
+        feedback.classList.remove("success");
+
+    }
+
+    renderizarFila();
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| GERAR SENHA
+|--------------------------------------------------------------------------
+*/
+
+function gerarSenha() {
+
+    sequencia++;
+
+    return "T-" +
+        String(sequencia).padStart(3, "0");
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| OBTER DADOS DO FORMULÁRIO
+|--------------------------------------------------------------------------
+*/
+
+function obterDadosFormulario() {
+
+    const dados = new FormData(form);
+
+    const valores = {};
+
+    for (const [chave, valor] of dados.entries()) {
+
+        if (chave !== "sinais" && chave !== "risco") {
+
+            valores[chave] =
+                String(valor).trim();
+
+        }
+
+    }
+
+
+    valores.sinais =
+        dados.getAll("sinais").map(String);
+
+
+    valores.risco =
+        dados.get("risco") || "";
+
+    valores.responsavel_nome = String(dados.get("responsavel_nome") || "").trim();
+    valores.responsavel_parentesco = String(dados.get("responsavel_parentesco") || "").trim();
+    valores.responsavel_telefone = String(dados.get("responsavel_telefone") || "").trim();
+
+
+    return valores;
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| RENDERIZAR FILA
+|--------------------------------------------------------------------------
+*/
+
+function renderizarFila() {
+
+    fila.replaceChildren();
+
+
+    if (!pacientes.length) {
+
+        const vazio =
+            document.createElement("div");
+
+        vazio.className = "fila-vazia";
+
+        vazio.textContent =
+            "Nenhum paciente na fila.";
+
+        fila.appendChild(vazio);
+
+        return;
+
+    }
+
+
+    pacientes.forEach((paciente) => {
+
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "fila-item" +
+            (
+                pacienteEditando === paciente.senha
+                    ? " ativo"
+                    : ""
+            );
+
+        const botaoSelecionar = document.createElement("button");
+        botaoSelecionar.type = "button";
+        botaoSelecionar.className = "fila-selecionar";
+
+
+        const info =
+            document.createElement("span");
+
+        info.className =
+            "fila-info";
+
+
+        const nome =
+            document.createElement("strong");
+
+        nome.textContent =
+            paciente.valores.nome || "Paciente sem nome";
+
+
+        const detalhes =
+            document.createElement("small");
+
+        detalhes.textContent = [
+            paciente.senha,
+            paciente.horario,
+            paciente.valores.cpf ? "CPF " + paciente.valores.cpf : "",
+            paciente.valores.tipo || "",
+            paciente.valores.sintoma
+                ? formatarSintoma(paciente.valores.sintoma)
+                : "Aguardando triagem"
+        ].filter(Boolean).join(" · ");
+
+
+        info.append(
+            nome,
+            detalhes
+        );
+
+
+        const risco =
+            document.createElement("span");
+
+        risco.className =
+            "risco-badge " +
+            (paciente.valores.risco || "pendente");
+
+        risco.textContent =
+            nomesRisco[paciente.valores.risco] || "Aguardando";
+
+
+        botaoSelecionar.append(
+            info,
+            risco
+        );
+
+
+        botaoSelecionar.addEventListener(
+            "click",
+            () => selecionarPaciente(paciente)
+        );
+
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.type = "button";
+        botaoExcluir.className = "fila-excluir";
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.setAttribute(
+            "aria-label",
+            "Excluir " + (paciente.valores.nome || "paciente") + " da fila"
+        );
+        botaoExcluir.addEventListener("click", () => excluirPaciente(paciente));
+
+        item.append(botaoSelecionar, botaoExcluir);
+        fila.appendChild(item);
+
+    });
+
+}
+
+async function excluirPaciente(paciente) {
+    const nome = paciente.valores.nome || "este paciente";
+    if (!window.confirm(`Deseja excluir ${nome} da fila de triagem?`)) {
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            `${PACIENTES_URL}/${encodeURIComponent(paciente.id)}`,
+            { method: "DELETE" }
+        );
+        const dados = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error(dados.erro || "Não foi possível excluir o paciente.");
+        }
+
+        const indice = pacientes.findIndex(item => item.id === paciente.id);
+        if (indice !== -1) {
+            pacientes.splice(indice, 1);
+        }
+        if (pacienteEditando === paciente.senha) {
+            limparFormulario(false);
+        } else {
+            renderizarFila();
+        }
+
+        feedback.textContent = `${nome} foi removido da fila de triagem.`;
+        feedback.classList.add("success");
+    } catch (erro) {
+        console.error("Erro ao excluir paciente da fila:", erro);
+        feedback.textContent = erro.message || "Não foi possível excluir o paciente.";
+        feedback.classList.remove("success");
+    }
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| FORMATAR SINTOMA
+|--------------------------------------------------------------------------
+*/
+
+function formatarSintoma(valor) {
+
+    if (!valor) {
+        return "Sintoma não informado";
+    }
+
+
+    const select =
+        document.getElementById("sintoma");
+
+
+    const opcao =
+        Array.from(select.options)
+            .find(option => option.value === valor);
+
+
+    return opcao
+        ? opcao.textContent
+        : valor;
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| SELECIONAR PACIENTE DA FILA
+|--------------------------------------------------------------------------
+*/
+
+async function selecionarPaciente(paciente) {
+
+    form.reset();
+
+    limparResultado();
+
+
+    Object.entries(
+        paciente.valores
+    ).forEach(([nome, valor]) => {
+
+        if (
+            nome === "sinais" ||
+            nome === "risco"
+        ) {
+            return;
+        }
+
+
+        const campo =
+            form.elements.namedItem(nome);
+
+
+        if (
+            campo &&
+            "value" in campo
+        ) {
+
+            campo.value = valor;
+
+        }
+
+    });
+
+
+    form.querySelectorAll(
+        '[name="sinais"]'
+    ).forEach((checkbox) => {
+
+        checkbox.checked =
+            paciente.valores.sinais.includes(
+                checkbox.value
+            );
+
+    });
+
+
+    atualizarSecaoResponsavel();
+
+    const risco =
+        form.querySelector(
+            `[name="risco"][value="${paciente.valores.risco}"]`
+        );
+
+    if (risco) {
+        risco.checked = true;
+        if (paciente.valores.risco) {
+            statusRiscoAutomatico.textContent =
+                "Classificação registrada: " + nomesRisco[paciente.valores.risco] +
+                ". Confirme conforme o protocolo institucional.";
+        }
+    }
+
+
+    pacienteEditando =
+        paciente.senha;
+
+
+    atualizarSecaoResponsavel();
+
+    tituloFormulario.textContent =
+        "Revisar avaliação · " +
+        paciente.senha;
+
+
+    botaoSalvar.textContent =
+        "Salvar alterações";
+
+
+    feedback.textContent =
+        "Revise os dados e salve as alterações nesta página.";
+
+    feedback.classList.remove("success");
+
+
+    renderizarFila();
+
+    try {
+        const resposta = await fetch(TV_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                paciente: paciente.valores.nome,
+                pacienteId: paciente.id || null
+            })
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível atualizar a chamada da TV.");
+        }
+
+        feedback.textContent = paciente.valores.nome + " foi chamado na TV.";
+        feedback.classList.add("success");
+    } catch (erro) {
+        console.error("Erro ao atualizar a TV:", erro);
+        feedback.textContent = "Paciente selecionado, mas não foi possível atualizar a TV. Verifique o servidor.";
+        feedback.classList.remove("success");
+    }
+
+
+    form.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| MOSTRAR RESULTADO
+|--------------------------------------------------------------------------
+*/
+
+function mostrarResultado(risco, mensagem) {
+
+    resultado.className = risco;
+
+    resultado.textContent = mensagem;
+
+    resultado.style.display = "block";
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| SALVAR NO BACKEND
+|--------------------------------------------------------------------------
+*/
+
+async function enviarParaServidor(valores) {
+
+    const resposta =
+        await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                nome: valores.nome,
+
+                idade: valores.idade,
+
+                sintoma: valores.sintoma,
+
+                chegada: valores.chegada,
+
+                inicio: valores.inicio,
+
+                dor: valores.dor,
+
+                temperatura: valores.temperatura,
+
+                pressao: valores.pressao,
+
+                frequencia: valores.frequencia,
+
+                respiratoria: valores.respiratoria,
+
+                saturacao: valores.saturacao,
+
+                alergia: valores.alergia,
+
+                medicamentos: valores.medicamentos,
+
+                condicoes: valores.condicoes,
+
+                gestacao: valores.gestacao,
+
+                observacao: valores.observacao,
+
+                sinais: valores.sinais,
+
+                risco: valores.risco,
+                responsavel_nome: valores.responsavel_nome,
+                responsavel_parentesco: valores.responsavel_parentesco,
+                responsavel_telefone: valores.responsavel_telefone
+
+            })
+
+        });
+
+
+    if (!resposta.ok) {
+
+        throw new Error(
+            "Não foi possível salvar a triagem."
+        );
+
+    }
+
+
+    return resposta.json();
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| SUBMIT
+|--------------------------------------------------------------------------
+*/
+
+form.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        if (!form.reportValidity()) {
+            return;
+        }
+
+
+        atualizarSecaoResponsavel();
+        const riscoCalculado = calcularSugestaoRisco();
+
+        const valores =
+            obterDadosFormulario();
+
+        valores.risco = riscoCalculado;
+
+
+        if (!valores.nome) {
+
+            document
+                .getElementById("nome")
+                .focus();
+
+            return;
+
+        }
+
+
+        if (!valores.risco) {
+            alert("Não foi possível gerar uma sugestão automática. Revise os dados e siga o protocolo institucional.");
+            return;
+        }
+
+        if (Number(valores.idade) < 18 &&
+            (!valores.responsavel_nome || !valores.responsavel_parentesco || !valores.responsavel_telefone)) {
+            alert("Para pacientes menores de 18 anos, preencha os dados do pai, mãe ou responsável legal.");
+            secaoResponsavel.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+
+
+        const estavaEditando =
+            pacienteEditando !== null;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | EDIÇÃO
+        |--------------------------------------------------------------------------
+        */
+
+        if (estavaEditando) {
+
+            const paciente =
+                pacientes.find(
+                    item =>
+                        item.senha ===
+                        pacienteEditando
+                );
+
+
+            if (paciente) {
+
+                paciente.valores =
+                    valores;
+
+            }
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOVO PACIENTE
+        |--------------------------------------------------------------------------
+        */
+
+        else {
+
+            const novoPaciente = {
+
+                senha: gerarSenha(),
+
+                horario:
+                    new Intl.DateTimeFormat(
+                        "pt-BR",
+                        {
+                            hour: "2-digit",
+                            minute: "2-digit"
+                        }
+                    ).format(new Date()),
+
+                valores: valores
+
+            };
+
+
+            pacientes.push(
+                novoPaciente
+            );
+
+        }
+
+
+        renderizarFila();
+
+
+        mostrarResultado(
+            valores.risco,
+            "Classificação: " +
+            nomesRisco[valores.risco]
+        );
+
+
+        feedback.textContent =
+            estavaEditando
+                ? "Triagem atualizada nesta página."
+                : "Triagem registrada nesta página.";
+
+        feedback.classList.add("success");
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ENVIO PARA O BACKEND
+        |--------------------------------------------------------------------------
+        */
+
+        try {
+
+            await enviarParaServidor(
+                valores
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | REDIRECIONAMENTO
+            |--------------------------------------------------------------------------
+            |
+            | Mantido o comportamento do seu código original:
+            | depois de salvar, vai para medico.html.
+            |
+            */
+
+            window.location.href =
+                "medico.html";
+
+        }
+
+        catch (erro) {
+
+            console.error(erro);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | IMPORTANTE
+            |--------------------------------------------------------------------------
+            |
+            | A fila local continua funcionando mesmo
+            | se o backend estiver desligado.
+            |
+            */
+
+            feedback.textContent =
+                "Triagem registrada nesta página, mas não foi possível conectar ao servidor.";
+
+            feedback.classList.remove(
+                "success"
+            );
+
+
+            alert(
+                "A triagem foi registrada temporariamente, mas ocorreu um erro ao salvar no servidor."
+            );
+
+        }
+
+    }
+);
+
+
+/*
+|--------------------------------------------------------------------------
+| BOTÃO LIMPAR
+|--------------------------------------------------------------------------
+*/
+
+document
+    .getElementById("btn-limpar")
+    .addEventListener(
+        "click",
+        () => limparFormulario()
+    );
+
+
+/*
+|--------------------------------------------------------------------------
+| CARREGAR PACIENTES
+|--------------------------------------------------------------------------
+|
+| A fila deste código é temporária e fica em memória.
+| Se você já possui uma API para listar pacientes,
+| coloque a chamada fetch nesta função.
+|
+*/
+
+async function carregarPacientes() {
+    try {
+        const resposta = await fetch(PACIENTES_URL, { cache: "no-store" });
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar os pacientes cadastrados.");
+        }
+
+        const cadastrados = await resposta.json();
+        pacientes.splice(0, pacientes.length, ...cadastrados.map(paciente => ({
+            id: paciente.id,
+            senha: "A-" + paciente.id,
+            horario: paciente.createdAt
+                ? new Intl.DateTimeFormat("pt-BR", {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }).format(new Date(paciente.createdAt))
+                : "",
+            valores: {
+                nome: paciente.nome || "",
+                cpf: paciente.cpf || "",
+                tipo: paciente.tipo || "",
+                risco: "",
+                sinais: []
+            }
+        })));
+
+        renderizarFila();
+        feedback.textContent = "Fila atualizada com os pacientes cadastrados no atendimento.";
+        feedback.classList.remove("success");
+    } catch (erro) {
+        console.error("Erro ao carregar pacientes do atendimento:", erro);
+        renderizarFila();
+        feedback.textContent = "Não foi possível carregar os pacientes. Verifique se o servidor está funcionando.";
+        feedback.classList.remove("success");
+    }
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| INICIALIZAÇÃO
+|--------------------------------------------------------------------------
+*/
+
+carregarPacientes();
+atualizarSecaoResponsavel();
+
+</script>
+
+</body>
+
+</html>

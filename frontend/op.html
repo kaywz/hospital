@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075c60">
+  <meta name="description" content="Formulário de triagem hospitalar com avaliação clínica, sinais vitais, classificação profissional e fila temporária de atendimento.">
+  <title>Triagem hospitalar | Atendimento</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f7f7; --surface: #fff; --ink: #173137; --muted: #587078;
+      --line: #d8e3e4; --teal: #075c60; --teal-deep: #05494c; --teal-soft: #e8f4f3;
+      --danger: #b33b3b; --danger-soft: #fff0ef;
+      --orange: #ad5a22; --orange-soft: #fff2e8;
+      --yellow: #886700; --yellow-soft: #fff8dc;
+      --green: #25704c; --green-soft: #eaf6ee;
+      --blue: #315fa0; --blue-soft: #edf3fc;
+      --shadow: 0 3px 16px rgba(17, 61, 66, .045);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #80bbbb; outline-offset: 2px; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1460px; min-height: 74px; margin: auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 42px; height: 42px; border-radius: 7px; display: grid; place-items: center; background: var(--teal); color: white; font-size: 28px; font-weight: 600; line-height: 1; }
+    .identity strong { display: block; font-size: 17px; line-height: 1.15; letter-spacing: 0; }
+    .identity small { display: block; color: var(--muted); font-size: 11px; font-weight: 650; margin-top: 3px; }
+    .status { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .workspace { max-width: 1460px; margin: auto; padding: 35px 40px 60px; }
+    .heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; }
+    .eyebrow { margin: 0 0 7px; color: var(--teal); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+    h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: 0; }
+    .heading p:last-child { margin: 6px 0 0; color: var(--muted); }
+    .session-note { display: flex; align-items: center; gap: 9px; max-width: 290px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .session-note svg { flex: none; color: var(--teal); }
+    .columns { display: grid; grid-template-columns: minmax(270px, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .surface { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+    .queue-head, .form-head { padding: 22px 25px; border-bottom: 1px solid var(--line); }
+    .queue-head { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    h2 { font-size: 16px; line-height: 1.35; margin: 0; }
+    .queue-head p, .form-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .count { display: inline-grid; place-items: center; min-width: 27px; height: 27px; padding: 0 7px; border-radius: 5px; background: var(--teal-soft); color: var(--teal); font-size: 12px; font-weight: 800; }
+    .queue-list { min-height: 193px; padding: 10px; }
+    .empty { min-height: 173px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: var(--muted); font-size: 12px; }
+    .empty-icon { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 12px; background: var(--teal-soft); color: var(--teal); border-radius: 7px; font-size: 21px; }
+    .empty strong { color: var(--ink); margin-bottom: 4px; }
+    .queue-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px; border: 1px solid transparent; background: transparent; border-radius: 6px; color: var(--ink); }
+    .queue-row:hover, .queue-row.active { background: var(--page); border-color: var(--line); }
+    .queue-info { flex: 1; min-width: 0; }
+    .queue-info strong { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 12px; }
+    .queue-info small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .risk-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .risk-badge::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+    .risk-badge.vermelho { color: var(--danger); background: var(--danger-soft); }
+    .risk-badge.laranja { color: var(--orange); background: var(--orange-soft); }
+    .risk-badge.amarelo { color: var(--yellow); background: var(--yellow-soft); }
+    .risk-badge.verde { color: var(--green); background: var(--green-soft); }
+    .risk-badge.azul { color: var(--blue); background: var(--blue-soft); }
+    .queue-foot { padding: 14px 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .professional-note { display: flex; gap: 12px; margin-top: 16px; padding: 17px; border: 1px solid #c9dfdf; border-radius: 7px; background: var(--teal-soft); color: var(--teal-deep); font-size: 12px; }
+    .professional-note b { display: block; margin-bottom: 3px; }
+    .professional-note p { margin: 0; line-height: 1.5; }
+    .note-symbol { font-size: 17px; line-height: 1; }
+    .form-head { display: flex; align-items: center; gap: 13px; }
+    .form-icon { width: 42px; height: 42px; display: grid; place-items: center; flex: none; border-radius: 7px; background: var(--teal-soft); color: var(--teal); font-size: 23px; }
+    .form-section { padding: 26px 28px; border-bottom: 1px solid var(--line); }
+    .section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; font-size: 14px; }
+    .section-no { width: 25px; height: 25px; border-radius: 4px; display: grid; place-items: center; flex: none; color: var(--teal); background: var(--teal-soft); font-size: 11px; font-weight: 800; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .fields.vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label, .field-legend { font-size: 12px; font-weight: 700; }
+    .required { color: var(--danger); }
+    .field input, .field select, .field textarea { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 5px; padding: 9px 11px; background: var(--surface); color: var(--ink); font-size: 13px; }
+    .field textarea { min-height: 83px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: #758a90; }
+    .field small { color: var(--muted); font-size: 11px; }
+    .flag-group { border: 0; margin: 20px 0 0; padding: 0; min-width: 0; }
+    .flag-group legend { margin-bottom: 12px; }
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 18px; }
+    .checks label { display: flex; align-items: start; gap: 9px; font-size: 12px; cursor: pointer; }
+    .checks input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--teal); }
+    .risk-group { margin: 0; padding: 0; border: 0; }
+    .risk-group legend { margin-bottom: 13px; }
+    .risk-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .risk-option { position: relative; min-width: 0; cursor: pointer; }
+    .risk-option input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .risk-face { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 83px; padding: 9px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); text-align: center; }
+    .risk-option input:focus-visible + .risk-face { outline: 3px solid #80bbbb; outline-offset: 2px; }
+    .risk-option input:checked + .risk-face { border-color: currentColor; background: var(--risk-soft); }
+    .risk-option:hover .risk-face { border-color: currentColor; }
+    .risk-option .dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; margin-bottom: 7px; }
+    .risk-face strong { font-size: 11px; }
+    .risk-face small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .risk-option.vermelho { color: var(--danger); --risk-soft: var(--danger-soft); }
+    .risk-option.laranja { color: var(--orange); --risk-soft: var(--orange-soft); }
+    .risk-option.amarelo { color: var(--yellow); --risk-soft: var(--yellow-soft); }
+    .risk-option.verde { color: var(--green); --risk-soft: var(--green-soft); }
+    .risk-option.azul { color: var(--blue); --risk-soft: var(--blue-soft); }
+    .risk-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 21px 28px; }
+    .feedback { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .feedback.success { color: var(--green); font-weight: 700; }
+    .buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; flex: none; }
+    .button { min-height: 40px; padding: 9px 15px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+    .button-primary { color: white; background: var(--teal); border: 1px solid var(--teal); }
+    .button-primary:hover { background: var(--teal-deep); }
+    .button-secondary { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+    .button-secondary:hover { background: var(--page); }
+    .footer { max-width: 1460px; margin: auto; padding: 0 40px 25px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 920px) { .columns { grid-template-columns: 1fr; } .queue-list { min-height: 110px; } .empty { min-height: 110px; } }
+    @media (max-width: 650px) { .topbar-inner { min-height: 64px; padding: 0 18px; } .status { display: none; } .workspace { padding: 25px 16px 42px; } .heading { display: block; } h1 { font-size: 24px; } .session-note { margin-top: 15px; } .form-section { padding: 22px 19px; } .queue-head, .form-head { padding: 19px; } .fields.vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .risk-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } .actions { flex-direction: column; align-items: stretch; padding: 19px; } .footer { padding: 0 16px 20px; flex-direction: column; } }
+    @media (max-width: 420px) { .fields, .fields.vitals, .checks { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <div class="identity"><span class="mark" aria-hidden="true">+</span><div><strong>Hospitalar</strong><small>SISTEMA DE ATENDIMENTO</small></div></div>
+    <span class="status">Área de triagem</span>
+  </div></header>
+  <main class="workspace">
+    <div class="heading"><div><p class="eyebrow">ATENDIMENTO · TRIAGEM</p><h1>Triagem hospitalar</h1><p>Avaliação inicial e organização da fila de atendimento.</p></div><div class="session-note"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Registros temporários: os dados desaparecem ao fechar ou atualizar esta página.</span></div></div>
+    <div class="columns">
+      <aside>
+        <section class="surface" aria-labelledby="queue-title"><div class="queue-head"><div><h2 id="queue-title">Fila de atendimento</h2><p>Triagens registradas nesta página</p></div><span class="count" id="count">0</span></div><div class="queue-list" id="queue" aria-live="polite"><div class="empty"><span class="empty-icon" aria-hidden="true">☷</span><strong>Nenhum paciente na fila</strong><span>As triagens registradas aparecerão aqui.</span></div></div><div class="queue-foot">Selecione um paciente para revisar a avaliação.</div></section>
+        <aside class="professional-note"><span class="note-symbol" aria-hidden="true">ⓘ</span><div><b>Avaliação profissional</b><p>A classificação de risco deve ser escolhida por profissional habilitado, conforme o protocolo da instituição.</p></div></aside>
+      </aside>
+      <form class="surface" id="triage-form" autocomplete="off">
+        <div class="form-head"><span class="form-icon" aria-hidden="true">✚</span><div><h2 id="form-title">Nova avaliação do paciente</h2><p>Registre as informações clínicas observadas no atendimento.</p></div></div>
+        <section class="form-section" aria-labelledby="section-identity"><h3 class="section-title" id="section-identity"><span class="section-no">01</span> Identificação e queixa</h3><div class="fields">
+          <div class="field"><label for="name">Nome completo <span class="required">*</span></label><input id="name" name="name" required placeholder="Nome do paciente" maxlength="120"></div>
+          <div class="field"><label for="age">Idade <span class="required">*</span></label><input id="age" name="age" type="number" min="0" max="120" required placeholder="Anos"></div>
+          <div class="field"><label for="symptom">Queixa principal <span class="required">*</span></label><select id="symptom" name="symptom" required><option value="">Selecione a queixa</option><option>Dor abdominal</option><option>Dor de cabeça</option><option>Dor torácica</option><option>Febre</option><option>Falta de ar</option><option>Tosse / sintomas respiratórios</option><option>Vômitos ou diarreia</option><option>Trauma / queda</option><option>Reação alérgica</option><option>Outro</option></select></div>
+          <div class="field"><label for="arrival">Forma de chegada</label><select id="arrival" name="arrival"><option value="">Selecione</option><option>Demanda espontânea</option><option>Ambulância</option><option>Encaminhamento</option><option>Outro</option></select></div>
+          <div class="field"><label for="onset">Início dos sintomas</label><input id="onset" name="onset" placeholder="Ex.: há 2 horas" maxlength="80"></div>
+          <div class="field"><label for="pain">Intensidade da dor (0–10)</label><input id="pain" name="pain" type="number" min="0" max="10" placeholder="0 a 10"></div>
+        </div><fieldset class="flag-group"><legend class="field-legend">Sinais de alerta relatados ou observados</legend><div class="checks"><label><input type="checkbox" name="flags" value="Dor torácica">Dor torácica</label><label><input type="checkbox" name="flags" value="Dificuldade respiratória">Dificuldade respiratória</label><label><input type="checkbox" name="flags" value="Alteração de consciência">Alteração de consciência</label><label><input type="checkbox" name="flags" value="Sangramento ativo">Sangramento ativo</label><label><input type="checkbox" name="flags" value="Convulsão">Convulsão</label><label><input type="checkbox" name="flags" value="Sinais de AVC">Sinais de AVC</label></div></fieldset></section>
+        <section class="form-section" aria-labelledby="section-vitals"><h3 class="section-title" id="section-vitals"><span class="section-no">02</span> Sinais vitais</h3><div class="fields vitals">
+          <div class="field"><label for="temperature">Temperatura (°C)</label><input id="temperature" name="temperature" type="number" min="25" max="45" step="0.1" inputmode="decimal" placeholder="Ex.: 37,2"></div>
+          <div class="field"><label for="pressure">Pressão arterial (mmHg)</label><input id="pressure" name="pressure" placeholder="Ex.: 120/80" maxlength="20"></div>
+          <div class="field"><label for="heartRate">Frequência cardíaca (bpm)</label><input id="heartRate" name="heartRate" type="number" min="0" max="300" placeholder="bpm"></div>
+          <div class="field"><label for="respiratoryRate">Frequência respiratória (irpm)</label><input id="respiratoryRate" name="respiratoryRate" type="number" min="0" max="100" placeholder="irpm"></div>
+          <div class="field"><label for="oxygen">Saturação de O₂ (%)</label><input id="oxygen" name="oxygen" type="number" min="0" max="100" placeholder="%"></div>
+        </div></section>
+        <section class="form-section" aria-labelledby="section-history"><h3 class="section-title" id="section-history"><span class="section-no">03</span> Histórico e observações</h3><div class="fields">
+          <div class="field"><label for="allergies">Alergias conhecidas</label><input id="allergies" name="allergies" placeholder="Ex.: penicilina ou nenhuma" maxlength="150"></div>
+          <div class="field"><label for="medications">Medicamentos em uso</label><input id="medications" name="medications" placeholder="Informe os medicamentos" maxlength="150"></div>
+          <div class="field"><label for="conditions">Condições preexistentes</label><input id="conditions" name="conditions" placeholder="Ex.: diabetes, hipertensão" maxlength="150"></div>
+          <div class="field"><label for="pregnancy">Gestação (se aplicável)</label><select id="pregnancy" name="pregnancy"><option value="">Selecione</option><option>Não se aplica</option><option>Não</option><option>Sim</option><option>Não informado</option></select></div>
+          <div class="field wide"><label for="notes">Observações clínicas</label><textarea id="notes" name="notes" placeholder="Registre informações relevantes para o atendimento..." maxlength="2000"></textarea></div>
+        </div></section>
+        <section class="form-section" aria-labelledby="section-risk"><h3 class="section-title" id="section-risk"><span class="section-no">04</span> Classificação de risco</h3><fieldset class="risk-group"><legend class="field-legend">Selecione o nível conforme a avaliação clínica <span class="required">*</span></legend><div class="risk-options">
+          <label class="risk-option vermelho"><input type="radio" name="risk" value="vermelho" required><span class="risk-face"><span class="dot"></span><strong>Vermelho</strong><small>Imediato</small></span></label>
+          <label class="risk-option laranja"><input type="radio" name="risk" value="laranja"><span class="risk-face"><span class="dot"></span><strong>Laranja</strong><small>Muito urgente</small></span></label>
+          <label class="risk-option amarelo"><input type="radio" name="risk" value="amarelo"><span class="risk-face"><span class="dot"></span><strong>Amarelo</strong><small>Urgente</small></span></label>
+          <label class="risk-option verde"><input type="radio" name="risk" value="verde"><span class="risk-face"><span class="dot"></span><strong>Verde</strong><small>Pouco urgente</small></span></label>
+          <label class="risk-option azul"><input type="radio" name="risk" value="azul"><span class="risk-face"><span class="dot"></span><strong>Azul</strong><small>Não urgente</small></span></label>
+        </div></fieldset><p class="risk-hint">O sistema não determina o risco automaticamente. Utilize o protocolo da sua instituição.</p></section>
+        <div class="actions"><p class="feedback" id="feedback" role="status">Campos com * são obrigatórios. Os registros não são enviados nem armazenados.</p><div class="buttons"><button type="button" class="button button-secondary" id="reset-button">Limpar</button><button type="submit" class="button button-primary" id="save-button">Registrar triagem</button></div></div>
+      </form>
+    </div>
+  </main>
+  <footer class="footer"><span>Triagem hospitalar · Interface de registro</span><span>Uso por profissionais de saúde · Dados temporários</span></footer>
+  <script>
+    (() => {
+      "use strict";
+      const form = document.getElementById("triage-form");
+      const queue = document.getElementById("queue");
+      const count = document.getElementById("count");
+      const feedback = document.getElementById("feedback");
+      const title = document.getElementById("form-title");
+      const saveButton = document.getElementById("save-button");
+      const labels = { vermelho: "Vermelho", laranja: "Laranja", amarelo: "Amarelo", verde: "Verde", azul: "Azul" };
+      const entries = [];
+      let editing = null;
+      let sequence = 0;
+
+      function clearForm() {
+        form.reset();
+        editing = null;
+        title.textContent = "Nova avaliação do paciente";
+        saveButton.textContent = "Registrar triagem";
+        feedback.textContent = "Campos com * são obrigatórios. Os registros não são enviados nem armazenados.";
+        feedback.classList.remove("success");
+        renderQueue();
+      }
+      function renderQueue() {
+        queue.replaceChildren();
+        count.textContent = String(entries.length);
+        if (!entries.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.innerHTML = '<span class="empty-icon" aria-hidden="true">☷</span><strong>Nenhum paciente na fila</strong><span>As triagens registradas aparecerão aqui.</span>';
+          queue.append(empty);
+          return;
+        }
+        entries.forEach((entry) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "queue-row" + (editing === entry.ticket ? " active" : "");
+          button.setAttribute("aria-label", `Revisar triagem de ${entry.values.name}, senha ${entry.ticket}`);
+          const info = document.createElement("span");
+          info.className = "queue-info";
+          const name = document.createElement("strong");
+          name.textContent = entry.values.name;
+          const meta = document.createElement("small");
+          meta.textContent = `${entry.ticket} · ${entry.time} · ${entry.values.symptom}`;
+          info.append(name, meta);
+          const badge = document.createElement("span");
+          badge.className = `risk-badge ${entry.values.risk}`;
+          badge.textContent = labels[entry.values.risk];
+          button.append(info, badge);
+          button.addEventListener("click", () => selectEntry(entry));
+          queue.append(button);
+        });
+      }
+      function selectEntry(entry) {
+        form.reset();
+        Object.entries(entry.values).forEach(([name, value]) => {
+          if (name === "flags" || name === "risk") return;
+          const field = form.elements.namedItem(name);
+          if (field && "value" in field) field.value = value;
+        });
+        form.querySelectorAll('[name="flags"]').forEach((checkbox) => { checkbox.checked = entry.values.flags.includes(checkbox.value); });
+        const selectedRisk = form.querySelector(`[name="risk"][value="${entry.values.risk}"]`);
+        if (selectedRisk) selectedRisk.checked = true;
+        editing = entry.ticket;
+        title.textContent = `Revisar avaliação · ${entry.ticket}`;
+        saveButton.textContent = "Salvar alterações";
+        feedback.textContent = "Revise os dados e salve as alterações nesta página.";
+        feedback.classList.remove("success");
+        renderQueue();
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.getElementById("reset-button").addEventListener("click", clearForm);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const values = {};
+        for (const [key, value] of data.entries()) {
+          if (key !== "flags") values[key] = String(value).trim();
+        }
+        values.name = values.name.trim();
+        if (!values.name) { document.getElementById("name").focus(); return; }
+        values.flags = data.getAll("flags").map(String);
+        const wasEditing = editing !== null;
+        if (wasEditing) {
+          const entry = entries.find((item) => item.ticket === editing);
+          if (entry) entry.values = values;
+        } else {
+          sequence += 1;
+          entries.push({ ticket: `T-${String(sequence).padStart(3, "0")}`, time: new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date()), values });
+        }
+        clearForm();
+        feedback.textContent = wasEditing ? "Triagem atualizada nesta página." : "Triagem registrada nesta página.";
+        feedback.classList.add("success");
+      });
+    })();
+  </script>
+</body>
+</html>

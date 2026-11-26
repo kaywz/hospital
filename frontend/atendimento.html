@@ -1,0 +1,1896 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Atendimento Hospitalar</title>
+
+
+    <style>
+
+        /* =========================================
+           CONFIGURAÇÃO GERAL
+        ========================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        :root {
+
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+
+            --background: #f4f7fb;
+            --surface: #ffffff;
+
+            --text: #172033;
+            --text-secondary: #64748b;
+
+            --border: #dbe2ea;
+
+            --success: #16a34a;
+            --danger: #dc2626;
+
+        }
+
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: var(--background);
+
+            color: var(--text);
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =========================================
+           CABEÇALHO
+        ========================================= */
+
+        .hospital-header {
+
+            height: 76px;
+
+            background: var(--surface);
+
+            border-bottom: 1px solid var(--border);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 6%;
+
+            box-shadow:
+                0 2px 8px rgba(15, 23, 42, 0.04);
+
+        }
+
+
+        .hospital-logo {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+        }
+
+
+        .logo-icon {
+
+            width: 43px;
+
+            height: 43px;
+
+            border-radius: 10px;
+
+            background: var(--primary);
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 23px;
+
+            font-weight: bold;
+
+        }
+
+
+        .hospital-logo h1 {
+
+            font-size: 19px;
+
+            line-height: 1.2;
+
+        }
+
+
+        .hospital-logo span {
+
+            display: block;
+
+            color: var(--text-secondary);
+
+            font-size: 11px;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* =========================================
+           STATUS
+        ========================================= */
+
+        .status {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            color: #64748b;
+
+            font-size: 12px;
+
+        }
+
+
+        .status-dot {
+
+            width: 9px;
+
+            height: 9px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 0 3px rgba(34,197,94,.12);
+
+        }
+
+
+        /* =========================================
+           CONTAINER PRINCIPAL
+        ========================================= */
+
+        .container {
+
+            width: min(1050px, 92%);
+
+            margin: 38px auto 45px;
+
+        }
+
+
+        /* =========================================
+           TÍTULO
+        ========================================= */
+
+        .page-title {
+
+            display: flex;
+
+            align-items: flex-end;
+
+            justify-content: space-between;
+
+            gap: 25px;
+
+            margin-bottom: 24px;
+
+        }
+
+
+        .section-label {
+
+            display: inline-block;
+
+            color: var(--primary);
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            letter-spacing: 1.5px;
+
+            margin-bottom: 5px;
+
+        }
+
+
+        .page-title h2 {
+
+            font-size: 29px;
+
+            line-height: 1.2;
+
+        }
+
+
+        .page-title p {
+
+            color: var(--text-secondary);
+
+            font-size: 13px;
+
+            margin-top: 7px;
+
+        }
+
+
+        .protocol {
+
+            text-align: right;
+
+            padding-bottom: 3px;
+
+        }
+
+
+        .protocol span {
+
+            display: block;
+
+            color: #94a3b8;
+
+            font-size: 9px;
+
+            letter-spacing: 1.2px;
+
+            margin-bottom: 3px;
+
+        }
+
+
+        .protocol strong {
+
+            color: var(--primary);
+
+            font-size: 14px;
+
+        }
+
+
+        /* =========================================
+           CARD
+        ========================================= */
+
+        .card {
+
+            background: var(--surface);
+
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 8px 28px rgba(15, 23, 42, 0.06);
+
+        }
+
+
+        /* =========================================
+           CABEÇALHO DO CARD
+        ========================================= */
+
+        .card-header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            padding: 22px 27px;
+
+            border-bottom: 1px solid #e8edf3;
+
+        }
+
+
+        .card-icon {
+
+            width: 43px;
+
+            height: 43px;
+
+            border-radius: 10px;
+
+            background: var(--primary-light);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 20px;
+
+        }
+
+
+        .card-header h3 {
+
+            font-size: 16px;
+
+        }
+
+
+        .card-header p {
+
+            color: var(--text-secondary);
+
+            font-size: 11px;
+
+            margin-top: 4px;
+
+        }
+
+
+        /* =========================================
+           FORMULÁRIO
+        ========================================= */
+
+        form {
+
+            padding: 27px;
+
+        }
+
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 22px 20px;
+
+        }
+
+
+        .form-group {
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+
+        .form-group.full {
+
+            grid-column: 1 / -1;
+
+        }
+
+
+        .form-group label {
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            color: #334155;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .form-group label span {
+
+            color: var(--danger);
+
+        }
+
+
+        input,
+        select {
+
+            width: 100%;
+
+            height: 47px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            padding: 0 13px;
+
+            background: white;
+
+            color: var(--text);
+
+            font-size: 13px;
+
+            outline: none;
+
+            transition: .2s;
+
+        }
+
+
+        input::placeholder {
+
+            color: #9aa5b5;
+
+        }
+
+
+        input:hover,
+        select:hover {
+
+            border-color: #94a3b8;
+
+        }
+
+
+        input:focus,
+        select:focus {
+
+            border-color: var(--primary);
+
+            box-shadow:
+                0 0 0 3px rgba(37,99,235,.10);
+
+        }
+
+
+        small {
+
+            color: #94a3b8;
+
+            font-size: 10px;
+
+            margin-top: 6px;
+
+        }
+
+
+        /* =========================================
+           ÁREA DA FOTO
+        ========================================= */
+
+        .photo-area {
+
+            min-height: 125px;
+
+            border: 1px dashed #cbd5e1;
+
+            border-radius: 10px;
+
+            background: #f8fafc;
+
+            padding: 17px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 17px;
+
+        }
+
+
+        .photo-preview {
+
+            width: 90px;
+
+            height: 90px;
+
+            min-width: 90px;
+
+            border-radius: 9px;
+
+            background: #e5eaf0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            overflow: hidden;
+
+            color: #94a3b8;
+
+            font-size: 31px;
+
+            border: 1px solid #dbe2ea;
+
+        }
+
+
+        .photo-preview img {
+
+            width: 100%;
+
+            height: 100%;
+
+            object-fit: cover;
+
+        }
+
+
+        .photo-info {
+
+            min-width: 0;
+
+        }
+
+
+        .photo-info strong {
+
+            display: block;
+
+            font-size: 13px;
+
+            color: #334155;
+
+        }
+
+
+        .photo-info p {
+
+            color: var(--text-secondary);
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+            margin: 5px 0 11px;
+
+        }
+
+
+        .upload-button {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            min-height: 34px;
+
+            padding: 0 13px;
+
+            background: white;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 7px;
+
+            color: #334155;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: .2s;
+
+        }
+
+
+        .upload-button:hover {
+
+            background: #f1f5f9;
+
+            border-color: #94a3b8;
+
+        }
+
+
+        /* =========================================
+           INFORMAÇÃO OBRIGATÓRIA
+        ========================================= */
+
+        .required-info {
+
+            color: #64748b;
+
+            font-size: 10px;
+
+            margin-top: 21px;
+
+        }
+
+
+        .required-info span {
+
+            color: var(--danger);
+
+            font-weight: bold;
+
+        }
+
+
+        /* =========================================
+           DIVISÓRIA
+        ========================================= */
+
+        .divider {
+
+            width: 100%;
+
+            height: 1px;
+
+            background: #e8edf3;
+
+            margin: 21px 0;
+
+        }
+
+
+        /* =========================================
+           RODAPÉ DO FORMULÁRIO
+        ========================================= */
+
+        .form-footer {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+        }
+
+
+        .security {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+        }
+
+
+        .security > span {
+
+            font-size: 18px;
+
+        }
+
+
+        .security strong {
+
+            display: block;
+
+            color: #475569;
+
+            font-size: 11px;
+
+        }
+
+
+        .security p {
+
+            color: #94a3b8;
+
+            font-size: 9px;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* =========================================
+           BOTÃO CADASTRAR
+        ========================================= */
+
+        .btn-cadastrar {
+
+            height: 46px;
+
+            padding: 0 20px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: var(--primary);
+
+            color: white;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            white-space: nowrap;
+
+            transition: .2s;
+
+        }
+
+
+        .btn-cadastrar:hover {
+
+            background: var(--primary-dark);
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 6px 15px rgba(37,99,235,.20);
+
+        }
+
+
+        .btn-cadastrar:disabled {
+
+            opacity: .7;
+
+            cursor: wait;
+
+            transform: none;
+
+        }
+
+
+        /* =========================================
+           LOADING
+        ========================================= */
+
+        .loading {
+
+            width: 15px;
+
+            height: 15px;
+
+            border: 2px solid rgba(255,255,255,.4);
+
+            border-top-color: white;
+
+            border-radius: 50%;
+
+            display: inline-block;
+
+            animation: loading .7s linear infinite;
+
+        }
+
+
+        @keyframes loading {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+
+        /* =========================================
+           PRÓXIMA ETAPA
+        ========================================= */
+
+        .next-step {
+
+            margin-top: 16px;
+
+            min-height: 68px;
+
+            padding: 13px 16px;
+
+            border-radius: 9px;
+
+            background: var(--primary-light);
+
+            border: 1px solid #dbeafe;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+        }
+
+
+        .next-icon {
+
+            width: 34px;
+
+            height: 34px;
+
+            min-width: 34px;
+
+            border-radius: 50%;
+
+            background: #dbeafe;
+
+            color: var(--primary);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-weight: bold;
+
+        }
+
+
+        .next-step strong {
+
+            display: block;
+
+            color: #1e40af;
+
+            font-size: 11px;
+
+        }
+
+
+        .next-step p {
+
+            color: #64748b;
+
+            font-size: 10px;
+
+            line-height: 1.4;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        footer {
+
+            width: min(1050px, 92%);
+
+            margin: 0 auto 25px;
+
+            padding-top: 17px;
+
+            border-top: 1px solid var(--border);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            color: #94a3b8;
+
+            font-size: 9px;
+
+        }
+
+
+        /* =========================================
+           CELULAR
+        ========================================= */
+
+        @media (max-width: 700px) {
+
+
+            .hospital-header {
+
+                height: 68px;
+
+                padding: 0 20px;
+
+            }
+
+
+            .hospital-logo h1 {
+
+                font-size: 16px;
+
+            }
+
+
+            .hospital-logo span {
+
+                font-size: 9px;
+
+            }
+
+
+            .status {
+
+                display: none;
+
+            }
+
+
+            .container {
+
+                width: 94%;
+
+                margin: 25px auto 35px;
+
+            }
+
+
+            .page-title {
+
+                align-items: flex-start;
+
+                flex-direction: column;
+
+                gap: 13px;
+
+                margin-bottom: 20px;
+
+            }
+
+
+            .page-title h2 {
+
+                font-size: 25px;
+
+            }
+
+
+            .protocol {
+
+                text-align: left;
+
+            }
+
+
+            form {
+
+                padding: 21px;
+
+            }
+
+
+            .form-grid {
+
+                grid-template-columns: 1fr;
+
+                gap: 19px;
+
+            }
+
+
+            .form-group.full {
+
+                grid-column: auto;
+
+            }
+
+
+            .photo-area {
+
+                align-items: flex-start;
+
+            }
+
+
+            .form-footer {
+
+                align-items: stretch;
+
+                flex-direction: column;
+
+            }
+
+
+            .btn-cadastrar {
+
+                width: 100%;
+
+            }
+
+
+            footer {
+
+                width: 94%;
+
+                flex-direction: column;
+
+                gap: 6px;
+
+                text-align: center;
+
+            }
+
+        }
+
+
+        /* =========================================
+           CELULAR PEQUENO
+        ========================================= */
+
+        @media (max-width: 430px) {
+
+
+            .hospital-header {
+
+                padding: 0 14px;
+
+            }
+
+
+            .logo-icon {
+
+                width: 39px;
+
+                height: 39px;
+
+            }
+
+
+            .hospital-logo h1 {
+
+                font-size: 14px;
+
+            }
+
+
+            .card-header {
+
+                padding: 18px;
+
+            }
+
+
+            form {
+
+                padding: 18px;
+
+            }
+
+
+            .photo-area {
+
+                flex-direction: column;
+
+                align-items: center;
+
+                text-align: center;
+
+            }
+
+
+            .photo-info {
+
+                width: 100%;
+
+            }
+
+
+            .upload-button {
+
+                width: 100%;
+
+            }
+
+
+            .security {
+
+                align-items: flex-start;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     CABEÇALHO
+========================================= -->
+
+<div class="hospital-header">
+
+
+    <div class="hospital-logo">
+
+
+        <div class="logo-icon">
+            ✚
+        </div>
+
+
+        <div>
+
+            <h1>
+                Hospital
+            </h1>
+
+            <span>
+                Atendimento Hospitalar
+            </span>
+
+        </div>
+
+
+    </div>
+
+
+    <div class="status">
+
+        <span class="status-dot"></span>
+
+        Sistema Online
+
+    </div>
+
+
+</div>
+
+
+
+<!-- =========================================
+     CONTEÚDO
+========================================= -->
+
+<main class="container">
+
+
+    <!-- TÍTULO -->
+
+    <div class="page-title">
+
+
+        <div>
+
+            <span class="section-label">
+                RECEPÇÃO
+            </span>
+
+
+            <h2>
+                Novo Atendimento
+            </h2>
+
+
+            <p>
+                Cadastre os dados do paciente para iniciar o atendimento.
+            </p>
+
+        </div>
+
+
+        <div class="protocol">
+
+            <span>
+                ATENDIMENTO
+            </span>
+
+            <strong>
+                #NOVO
+            </strong>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- CARD -->
+
+    <div class="card">
+
+
+        <div class="card-header">
+
+
+            <div class="card-icon">
+                👤
+            </div>
+
+
+            <div>
+
+                <h3>
+                    Identificação do Paciente
+                </h3>
+
+
+                <p>
+                    Informe os dados básicos do paciente.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        <form
+            id="formAtendimento"
+            onsubmit="event.preventDefault(); cadastrar();"
+        >
+
+
+            <div class="form-grid">
+
+
+                <!-- NOME -->
+
+                <div class="form-group full">
+
+
+                    <label for="nome">
+
+                        Nome completo
+
+                        <span>*</span>
+
+                    </label>
+
+
+                    <input
+                        id="nome"
+                        type="text"
+                        placeholder="Digite o nome completo do paciente"
+                        autocomplete="name"
+                        required
+                    >
+
+
+                </div>
+
+
+
+                <!-- CPF -->
+
+                <div class="form-group">
+
+
+                    <label for="cpf">
+
+                        CPF
+
+                        <span>*</span>
+
+                    </label>
+
+
+                    <input
+                        id="cpf"
+                        type="text"
+                        placeholder="000.000.000-00"
+                        maxlength="14"
+                        inputmode="numeric"
+                        required
+                    >
+
+
+                    <small>
+                        Documento de identificação
+                    </small>
+
+
+                </div>
+
+
+
+                <!-- TIPO -->
+
+                <div class="form-group">
+
+
+                    <label for="tipo">
+
+                        Tipo de atendimento
+
+                        <span>*</span>
+
+                    </label>
+
+
+                    <select
+                        id="tipo"
+                        required
+                    >
+
+                        <option value="Convenio">
+                            Convênio
+                        </option>
+
+                        <option value="Particular">
+                            Particular
+                        </option>
+
+                    </select>
+
+
+                    <small>
+                        Forma de pagamento do atendimento
+                    </small>
+
+
+                </div>
+
+
+
+                <!-- FOTO -->
+
+                <div class="form-group full">
+
+
+                    <label for="foto">
+
+                        Foto do paciente
+
+                    </label>
+
+
+                    <div class="photo-area">
+
+
+                        <div
+                            class="photo-preview"
+                            id="photoPreview"
+                        >
+
+                            <span>
+                                👤
+                            </span>
+
+                        </div>
+
+
+                        <div class="photo-info">
+
+
+                            <strong>
+                                Identificação visual
+                            </strong>
+
+
+                            <p>
+                                Adicione uma foto para facilitar
+                                a identificação do paciente.
+                            </p>
+
+
+                            <label
+                                class="upload-button"
+                                for="foto"
+                            >
+
+                                📷 Selecionar foto
+
+                            </label>
+
+
+                            <input
+                                type="file"
+                                id="foto"
+                                accept="image/*"
+                                hidden
+                            >
+
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- CAMPOS OBRIGATÓRIOS -->
+
+            <div class="required-info">
+
+                <span>*</span>
+
+                Campos obrigatórios
+
+            </div>
+
+
+
+            <div class="divider"></div>
+
+
+
+            <!-- RODAPÉ DO FORM -->
+
+            <div class="form-footer">
+
+
+                <div class="security">
+
+
+                    <span>
+                        🔒
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+                            Dados protegidos
+                        </strong>
+
+
+                        <p>
+                            As informações devem ser utilizadas apenas para o atendimento.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <button
+                    type="submit"
+                    class="btn-cadastrar"
+                >
+
+                    <span>
+                        ✓
+                    </span>
+
+                    Cadastrar e continuar
+
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+
+
+    <!-- PRÓXIMA ETAPA -->
+
+    <div class="next-step">
+
+
+        <div class="next-icon">
+            →
+        </div>
+
+
+        <div>
+
+            <strong>
+                Próxima etapa: Triagem
+            </strong>
+
+
+            <p>
+                Após o cadastro, o paciente será encaminhado
+                automaticamente para a triagem.
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+</main>
+
+
+
+<!-- =========================================
+     RODAPÉ
+========================================= -->
+
+<footer>
+
+    <span>
+        © 2026 Sistema de Atendimento Hospitalar
+    </span>
+
+
+    <span>
+        Atendimento seguro e organizado
+    </span>
+
+</footer>
+
+
+
+<script>
+
+
+/* =========================================
+   CPF
+========================================= */
+
+const cpfInput =
+    document.getElementById("cpf");
+
+
+cpfInput.addEventListener(
+    "input",
+    function () {
+
+
+        let valor =
+            this.value.replace(/\D/g, "");
+
+
+        valor =
+            valor.substring(0, 11);
+
+
+        if (valor.length > 9) {
+
+
+            valor =
+                valor.replace(
+                    /(\d{3})(\d{3})(\d{3})(\d{0,2})/,
+                    "$1.$2.$3-$4"
+                );
+
+
+        } else if (valor.length > 6) {
+
+
+            valor =
+                valor.replace(
+                    /(\d{3})(\d{3})(\d{0,3})/,
+                    "$1.$2.$3"
+                );
+
+
+        } else if (valor.length > 3) {
+
+
+            valor =
+                valor.replace(
+                    /(\d{3})(\d{0,3})/,
+                    "$1.$2"
+                );
+
+        }
+
+
+        this.value = valor;
+
+
+    }
+);
+
+
+
+/* =========================================
+   PREVIEW DA FOTO
+========================================= */
+
+document
+    .getElementById("foto")
+    .addEventListener(
+        "change",
+        function () {
+
+
+            const arquivo =
+                this.files[0];
+
+
+            if (!arquivo) {
+
+                return;
+
+            }
+
+
+            if (!arquivo.type.startsWith("image/")) {
+
+
+                alert(
+                    "Selecione uma imagem válida."
+                );
+
+
+                this.value = "";
+
+
+                return;
+
+            }
+
+
+            const leitor =
+                new FileReader();
+
+
+            leitor.onload =
+                function (e) {
+
+
+                    const preview =
+                        document.getElementById(
+                            "photoPreview"
+                        );
+
+
+                    preview.innerHTML = `
+
+                        <img
+                            src="${e.target.result}"
+                            alt="Foto do paciente"
+                        >
+
+                    `;
+
+
+                };
+
+
+            leitor.readAsDataURL(arquivo);
+
+
+        }
+    );
+
+
+
+/* =========================================
+   CADASTRAR
+========================================= */
+
+function cadastrar() {
+
+
+    const nome =
+        document
+            .getElementById("nome")
+            .value
+            .trim();
+
+
+    const cpf =
+        document
+            .getElementById("cpf")
+            .value
+            .trim();
+
+
+    const tipo =
+        document
+            .getElementById("tipo")
+            .value;
+
+
+
+    /* Verifica nome */
+
+    if (!nome) {
+
+
+        alert(
+            "Digite o nome completo do paciente."
+        );
+
+
+        document
+            .getElementById("nome")
+            .focus();
+
+
+        return;
+
+    }
+
+
+
+    /* Verifica CPF */
+
+    if (
+        cpf.replace(/\D/g, "").length !== 11
+    ) {
+
+
+        alert(
+            "Digite um CPF válido com 11 números."
+        );
+
+
+        document
+            .getElementById("cpf")
+            .focus();
+
+
+        return;
+
+    }
+
+
+
+    /* Botão */
+
+    const botao =
+        document.querySelector(
+            ".btn-cadastrar"
+        );
+
+
+    botao.disabled = true;
+
+
+    botao.innerHTML = `
+
+        <span class="loading"></span>
+
+        Cadastrando...
+
+    `;
+
+
+
+    /* =====================================
+       ENVIO PARA O BACKEND
+    ===================================== */
+
+    fetch(
+        "http://localhost:3000/atendimento",
+        {
+
+            method: "POST",
+
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+
+            body: JSON.stringify({
+
+                nome: nome,
+
+                cpf: cpf,
+
+                tipo: tipo
+
+            })
+
+        }
+    )
+
+
+    .then(res => {
+
+
+        if (!res.ok) {
+
+            throw new Error(
+                "Erro no servidor"
+            );
+
+        }
+
+
+        return res.json();
+
+
+    })
+
+
+    .then(data => {
+
+
+        alert(
+            "Paciente cadastrado com sucesso!"
+        );
+
+
+        /* Vai para a triagem */
+
+        window.location.href =
+            "triagem.html";
+
+
+    })
+
+
+    .catch(err => {
+
+
+        console.error(err);
+
+
+        alert(
+            "Não foi possível cadastrar o paciente.\n\n" +
+            "Verifique se o servidor está funcionando em localhost:3000."
+        );
+
+
+        botao.disabled = false;
+
+
+        botao.innerHTML = `
+
+            <span>
+                ✓
+            </span>
+
+            Cadastrar e continuar
+
+        `;
+
+
+    });
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
+

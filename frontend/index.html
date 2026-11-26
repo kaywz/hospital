@@ -1,0 +1,1713 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Santos da Isabel</title>
+
+
+    <style>
+
+        /* ==============================
+           CONFIGURAÇÃO
+        ============================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azul: #1769e0;
+            --azul-escuro: #0d4fa8;
+            --azul-claro: #eef5ff;
+
+            --texto: #172033;
+            --texto-secundario: #687386;
+
+            --borda: #dfe5ed;
+            --fundo: #f4f7fb;
+
+            --branco: #ffffff;
+        }
+
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: var(--fundo);
+
+            color: var(--texto);
+
+            min-height: 100vh;
+
+        }
+
+
+        /* ==============================
+           PÁGINA
+        ============================== */
+
+        .page {
+
+            min-height: 100vh;
+
+            display: grid;
+
+            grid-template-columns: 46% 54%;
+
+        }
+
+
+        /* ==============================
+           LADO DO HOSPITAL
+        ============================== */
+
+        .hospital-info {
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--azul-escuro),
+                    var(--azul)
+                );
+
+            color: white;
+
+            padding: 55px 8%;
+
+            display: flex;
+
+            flex-direction: column;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+
+        .hospital-info::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 420px;
+
+            height: 420px;
+
+            border: 1px solid rgba(255,255,255,.12);
+
+            border-radius: 50%;
+
+            right: -220px;
+
+            bottom: -150px;
+
+        }
+
+
+        .hospital-info::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 260px;
+
+            height: 260px;
+
+            border: 1px solid rgba(255,255,255,.10);
+
+            border-radius: 50%;
+
+            right: -120px;
+
+            bottom: -40px;
+
+        }
+
+
+        /* ==============================
+           LOGO
+        ============================== */
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+        }
+
+
+        .cross {
+
+            width: 48px;
+
+            height: 48px;
+
+            border-radius: 12px;
+
+            background: white;
+
+            color: var(--azul);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 34px;
+
+            font-weight: bold;
+
+            line-height: 1;
+
+        }
+
+
+        .brand h1 {
+
+            font-size: 20px;
+
+            letter-spacing: -.3px;
+
+        }
+
+
+        .brand span {
+
+            display: block;
+
+            margin-top: 5px;
+
+            font-size: 11px;
+
+            opacity: .75;
+
+            letter-spacing: .8px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* ==============================
+           TEXTO DE APRESENTAÇÃO
+        ============================== */
+
+        .welcome {
+
+            margin-top: auto;
+
+            margin-bottom: 48px;
+
+            max-width: 540px;
+
+        }
+
+
+        .tag {
+
+            display: inline-block;
+
+            padding: 8px 12px;
+
+            border-radius: 6px;
+
+            background: rgba(255,255,255,.12);
+
+            border: 1px solid rgba(255,255,255,.18);
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+        }
+
+
+        .welcome h2 {
+
+            font-size: clamp(30px, 3vw, 45px);
+
+            line-height: 1.12;
+
+            margin-top: 20px;
+
+            letter-spacing: -1px;
+
+        }
+
+
+        .welcome p {
+
+            max-width: 500px;
+
+            margin-top: 20px;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+
+            color: rgba(255,255,255,.82);
+
+        }
+
+
+        /* ==============================
+           SERVIÇOS
+        ============================== */
+
+        .services {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 19px;
+
+        }
+
+
+        .service {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+        }
+
+
+        .service-icon {
+
+            width: 37px;
+
+            height: 37px;
+
+            flex-shrink: 0;
+
+            border-radius: 9px;
+
+            background: rgba(255,255,255,.12);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 18px;
+
+        }
+
+
+        .service strong {
+
+            display: block;
+
+            font-size: 12px;
+
+        }
+
+
+        .service span {
+
+            display: block;
+
+            margin-top: 4px;
+
+            font-size: 10px;
+
+            color: rgba(255,255,255,.65);
+
+        }
+
+
+        .institution {
+
+            margin-top: 40px;
+
+            font-size: 10px;
+
+            color: rgba(255,255,255,.65);
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+        }
+
+
+        .online-dot {
+
+            width: 7px;
+
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #45e58b;
+
+        }
+
+
+        /* ==============================
+           ÁREA DE LOGIN
+        ============================== */
+
+        .login-area {
+
+            min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 45px;
+
+        }
+
+
+        /* ==============================
+           CARTÃO
+        ============================== */
+
+        .login-card {
+
+            width: min(430px, 100%);
+
+            background: white;
+
+            border: 1px solid var(--borda);
+
+            border-radius: 16px;
+
+            padding: 40px;
+
+            box-shadow:
+                0 18px 50px rgba(15,30,55,.08);
+
+        }
+
+
+        /* ==============================
+           LOGO MOBILE
+        ============================== */
+
+        .mobile-logo {
+
+            display: none;
+
+            justify-content: center;
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .mobile-cross {
+
+            width: 54px;
+
+            height: 54px;
+
+            background: var(--azul);
+
+            color: white;
+
+            border-radius: 13px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 36px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* ==============================
+           CABEÇALHO
+        ============================== */
+
+        .login-header {
+
+            margin-bottom: 30px;
+
+        }
+
+
+        .login-label {
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            letter-spacing: 1.4px;
+
+            color: var(--azul);
+
+        }
+
+
+        .login-header h2 {
+
+            font-size: 30px;
+
+            margin-top: 9px;
+
+            line-height: 1.2;
+
+        }
+
+
+        .login-header p {
+
+            color: var(--texto-secundario);
+
+            font-size: 13px;
+
+            margin-top: 9px;
+
+            line-height: 1.55;
+
+        }
+
+
+        /* ==============================
+           FORMULÁRIO
+        ============================== */
+
+        form {
+
+            margin-top: 0;
+
+        }
+
+
+        .form-group {
+
+            margin-bottom: 22px;
+
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            margin-bottom: 9px;
+
+            color: #354052;
+
+        }
+
+
+        /* ==============================
+           INPUTS
+        ============================== */
+
+        .input-wrapper {
+
+            position: relative;
+
+        }
+
+
+        .input-icon {
+
+            position: absolute;
+
+            left: 14px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            font-size: 15px;
+
+            opacity: .65;
+
+            z-index: 2;
+
+        }
+
+
+        .input-wrapper input {
+
+            width: 100%;
+
+            height: 50px;
+
+            border: 1px solid var(--borda);
+
+            border-radius: 9px;
+
+            padding:
+                0 45px 0 43px;
+
+            font-size: 13px;
+
+            outline: none;
+
+            color: var(--texto);
+
+            background: white;
+
+            transition: .2s;
+
+        }
+
+
+        .input-wrapper input::placeholder {
+
+            color: #a1aaba;
+
+        }
+
+
+        .input-wrapper input:focus {
+
+            border-color: var(--azul);
+
+            box-shadow:
+                0 0 0 3px rgba(23,105,224,.10);
+
+        }
+
+
+        /* ==============================
+           MOSTRAR SENHA
+        ============================== */
+
+        .show-password {
+
+            position: absolute;
+
+            right: 9px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            width: 32px;
+
+            height: 32px;
+
+            border: none;
+
+            background: transparent;
+
+            cursor: pointer;
+
+            border-radius: 6px;
+
+            opacity: .6;
+
+        }
+
+
+        .show-password:hover {
+
+            background: #f1f5f9;
+
+            opacity: 1;
+
+        }
+
+
+        /* ==============================
+           OPÇÕES
+        ============================== */
+
+        .login-options {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-top: 2px;
+
+            margin-bottom: 24px;
+
+        }
+
+
+        .remember {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            font-size: 11px;
+
+            color: var(--texto-secundario);
+
+            cursor: pointer;
+
+        }
+
+
+        .remember input {
+
+            accent-color: var(--azul);
+
+        }
+
+
+        .secure {
+
+            font-size: 10px;
+
+            color: #8490a0;
+
+        }
+
+
+        /* ==============================
+           BOTÃO
+        ============================== */
+
+        .login-button {
+
+            width: 100%;
+
+            height: 50px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: var(--azul);
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            transition: .2s;
+
+        }
+
+
+        .login-button:hover {
+
+            background: var(--azul-escuro);
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 7px 18px rgba(23,105,224,.22);
+
+        }
+
+
+        .login-button:disabled {
+
+            opacity: .7;
+
+            cursor: wait;
+
+            transform: none;
+
+        }
+
+
+        .arrow {
+
+            font-size: 19px;
+
+        }
+
+
+        /* ==============================
+           ERRO
+        ============================== */
+
+        .error-message {
+
+            display: none;
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            background: #fff1f2;
+
+            border: 1px solid #fecdd3;
+
+            color: #be123c;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .error-message.show {
+
+            display: block;
+
+        }
+
+
+        /* ==============================
+           LOADING
+        ============================== */
+
+        .loading {
+
+            width: 15px;
+
+            height: 15px;
+
+            border: 2px solid rgba(255,255,255,.4);
+
+            border-top-color: white;
+
+            border-radius: 50%;
+
+            display: inline-block;
+
+            animation: loading .7s linear infinite;
+
+        }
+
+
+        @keyframes loading {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+
+        /* ==============================
+           RODAPÉ DO LOGIN
+        ============================== */
+
+        .login-footer {
+
+            margin-top: 27px;
+
+            padding-top: 21px;
+
+            border-top: 1px solid #edf0f4;
+
+        }
+
+
+        .security-line {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+        .security-line > span {
+
+            font-size: 17px;
+
+        }
+
+
+        .security-line strong {
+
+            font-size: 10px;
+
+            color: #556174;
+
+        }
+
+
+        .security-line p {
+
+            font-size: 9px;
+
+            color: #99a2b0;
+
+            margin-top: 4px;
+
+            line-height: 1.4;
+
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        footer {
+
+            width: min(430px, 100%);
+
+            margin-top: 28px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            color: #9aa3b1;
+
+            font-size: 9px;
+
+        }
+
+
+        /* ==============================
+           TABLET / CELULAR
+        ============================== */
+
+        @media (max-width: 850px) {
+
+            .page {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .hospital-info {
+
+                display: none;
+
+            }
+
+
+            .mobile-logo {
+
+                display: flex;
+
+            }
+
+
+            .login-area {
+
+                min-height: 100vh;
+
+                padding: 30px 20px;
+
+            }
+
+        }
+
+
+        @media (max-width: 480px) {
+
+            .login-area {
+
+                padding: 20px 14px;
+
+            }
+
+
+            .login-card {
+
+                padding: 30px 22px;
+
+                border-radius: 13px;
+
+            }
+
+
+            .login-header {
+
+                margin-bottom: 27px;
+
+            }
+
+
+            .login-header h2 {
+
+                font-size: 27px;
+
+            }
+
+
+            .form-group {
+
+                margin-bottom: 20px;
+
+            }
+
+
+            .login-options {
+
+                align-items: flex-start;
+
+                flex-direction: column;
+
+                gap: 10px;
+
+            }
+
+
+            footer {
+
+                flex-direction: column;
+
+                align-items: center;
+
+                text-align: center;
+
+                gap: 6px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="page">
+
+
+        <!-- ==========================
+             LADO INSTITUCIONAL
+        =========================== -->
+
+        <section class="hospital-info">
+
+
+            <div class="brand">
+
+                <div class="cross">
+                    +
+                </div>
+
+
+                <div>
+
+                    <h1>
+                        Hospital Santos da Isabel
+                    </h1>
+
+                    <span>
+                        Gestão Hospitalar
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="welcome">
+
+
+                <span class="tag">
+                    ATENDIMENTO HOSPITALAR
+                </span>
+
+
+                <h2>
+                    Cuidado, tecnologia<br>
+                    e atendimento em um só lugar.
+                </h2>
+
+
+                <p>
+                    Acesse o sistema hospitalar para gerenciar
+                    atendimentos, triagens e informações médicas
+                    de forma organizada e segura.
+                </p>
+
+            </div>
+
+
+
+            <div class="services">
+
+
+                <div class="service">
+
+                    <div class="service-icon">
+                        +
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Atendimento
+                        </strong>
+
+                        <span>
+                            Cadastro e acompanhamento de pacientes
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="service">
+
+                    <div class="service-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Triagem
+                        </strong>
+
+                        <span>
+                            Organização e classificação dos pacientes
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="service">
+
+                    <div class="service-icon">
+                        ♡
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Área Médica
+                        </strong>
+
+                        <span>
+                            Informações para profissionais autorizados
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="institution">
+
+                <span class="online-dot"></span>
+
+                Sistema operacional
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==========================
+             LOGIN
+        =========================== -->
+
+        <main class="login-area">
+
+
+            <div class="login-card">
+
+
+                <div class="mobile-logo">
+
+                    <div class="mobile-cross">
+                        +
+                    </div>
+
+                </div>
+
+
+
+                <div class="login-header">
+
+
+                    <span class="login-label">
+                        ACESSO AO SISTEMA
+                    </span>
+
+
+                    <h2>
+                        Bem-vindo
+                    </h2>
+
+
+                    <p>
+                        Entre com suas credenciais para continuar.
+                    </p>
+
+
+                </div>
+
+
+
+                <form
+                    id="loginForm"
+                    onsubmit="event.preventDefault(); login();"
+                >
+
+
+                    <!-- USUÁRIO -->
+
+                    <div class="form-group">
+
+                        <label for="usuario">
+                            Usuário
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+
+                            <span class="input-icon">
+                                👤
+                            </span>
+
+
+                            <input
+                                id="usuario"
+                                type="text"
+                                placeholder="Digite seu usuário"
+                                autocomplete="username"
+                                required
+                            >
+
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- SENHA -->
+
+                    <div class="form-group">
+
+                        <label for="senha">
+                            Senha
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+
+                            <span class="input-icon">
+                                🔒
+                            </span>
+
+
+                            <input
+                                id="senha"
+                                type="password"
+                                placeholder="Digite sua senha"
+                                autocomplete="current-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="show-password"
+                                onclick="mostrarSenha()"
+                                aria-label="Mostrar senha"
+                            >
+                                👁
+                            </button>
+
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- OPÇÕES -->
+
+                    <div class="login-options">
+
+
+                        <label class="remember">
+
+                            <input
+                                type="checkbox"
+                                id="lembrar"
+                            >
+
+                            <span>
+                                Lembrar acesso
+                            </span>
+
+                        </label>
+
+
+                        <span class="secure">
+                            🔐 Acesso seguro
+                        </span>
+
+
+                    </div>
+
+
+
+                    <!-- BOTÃO -->
+
+                    <button
+                        type="submit"
+                        class="login-button"
+                        id="loginButton"
+                    >
+
+                        <span id="buttonText">
+                            Entrar no sistema
+                        </span>
+
+                        <span class="arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- MENSAGEM DE ERRO -->
+
+                    <div
+                        class="error-message"
+                        id="errorMessage"
+                    ></div>
+
+
+                </form>
+
+
+
+                <!-- SEGURANÇA -->
+
+                <div class="login-footer">
+
+
+                    <div class="security-line">
+
+
+                        <span>
+                            🔒
+                        </span>
+
+
+                        <div>
+
+                            <strong>
+                                Ambiente protegido
+                            </strong>
+
+
+                            <p>
+                                Suas credenciais são utilizadas
+                                somente para autenticação.
+                            </p>
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <footer>
+
+                <span>
+                    © 2026 Hospital Santos da Isabel
+                </span>
+
+                <span>
+                    Sistema de Gestão Hospitalar
+                </span>
+
+            </footer>
+
+
+        </main>
+
+
+    </div>
+
+
+
+    <script>
+
+
+        /* ==============================
+           ELEMENTOS
+        ============================== */
+
+        const usuario =
+            document.getElementById("usuario");
+
+        const senha =
+            document.getElementById("senha");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+        const buttonText =
+            document.getElementById("buttonText");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+
+
+        /* ==============================
+           MOSTRAR SENHA
+        ============================== */
+
+        function mostrarSenha() {
+
+            if (senha.type === "password") {
+
+                senha.type = "text";
+
+            } else {
+
+                senha.type = "password";
+
+            }
+
+        }
+
+
+
+        /* ==============================
+           LOGIN
+        ============================== */
+
+        function login() {
+
+
+            const usuarioValor =
+                usuario.value.trim();
+
+
+            const senhaValor =
+                senha.value;
+
+
+            errorMessage.textContent = "";
+
+            errorMessage.classList.remove("show");
+
+
+            if (!usuarioValor) {
+
+                mostrarErro(
+                    "Digite seu usuário."
+                );
+
+                usuario.focus();
+
+                return;
+
+            }
+
+
+            if (!senhaValor) {
+
+                mostrarErro(
+                    "Digite sua senha."
+                );
+
+                senha.focus();
+
+                return;
+
+            }
+
+
+            /* Estado de carregamento */
+
+            loginButton.disabled = true;
+
+
+            buttonText.innerHTML = `
+                <span class="loading"></span>
+                Entrando...
+            `;
+
+
+
+            /* ENVIO PARA O BACKEND */
+
+            fetch(
+                "http://localhost:3000/login",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        usuario: usuarioValor,
+
+                        senha: senhaValor
+
+                    })
+
+                }
+            )
+
+
+            .then(r => {
+
+
+                if (!r.ok) {
+
+                    throw new Error(
+                        "Falha no login"
+                    );
+
+                }
+
+
+                return r.json();
+
+
+            })
+
+
+            .then(data => {
+
+
+                /* TRIAGEM */
+
+                if (data.tipo === "triagem") {
+
+                    location.href =
+                        "triagem.html";
+
+                    return;
+
+                }
+
+
+                /* MÉDICO */
+
+                if (data.tipo === "medico") {
+
+                    location.href =
+                        "medico.html";
+
+                    return;
+
+                }
+
+
+                /* ATENDIMENTO */
+
+                if (data.tipo === "atendimento") {
+
+                    location.href =
+                        "atendimento.html";
+
+                    return;
+
+                }
+
+
+                /* LOGIN INVÁLIDO */
+
+                mostrarErro(
+                    "Usuário ou senha inválidos."
+                );
+
+
+                resetarBotao();
+
+
+            })
+
+
+            .catch(err => {
+
+
+                console.error(err);
+
+
+                mostrarErro(
+                    "Não foi possível conectar ao sistema. Verifique se o servidor está funcionando."
+                );
+
+
+                resetarBotao();
+
+
+            });
+
+        }
+
+
+
+        /* ==============================
+           MOSTRAR ERRO
+        ============================== */
+
+        function mostrarErro(mensagem) {
+
+            errorMessage.textContent =
+                "⚠ " + mensagem;
+
+            errorMessage.classList.add("show");
+
+        }
+
+
+
+        /* ==============================
+           RESETAR BOTÃO
+        ============================== */
+
+        function resetarBotao() {
+
+            loginButton.disabled = false;
+
+            buttonText.textContent =
+                "Entrar no sistema";
+
+        }
+
+
+
+        /* ==============================
+           ENTER PARA ENTRAR
+        ============================== */
+
+        document.addEventListener(
+            "keydown",
+            function(event) {
+
+
+                if (event.key !== "Enter") {
+
+                    return;
+
+                }
+
+
+                const elemento =
+                    document.activeElement;
+
+
+                if (
+                    elemento === usuario ||
+                    elemento === senha
+                ) {
+
+                    event.preventDefault();
+
+                    login();
+
+                }
+
+            }
+        );
+
+
+
+
+    // Atalho secreto: Ctrl + Alt + A
+    // Abre a página de administração.
+
+    window.addEventListener("keydown", function(e) {
+        if (
+            e.ctrlKey &&
+            e.altKey &&
+            e.key.toLowerCase() === "a"
+        ) {
+            e.preventDefault();
+            window.location.href = "adimin.html";
+        }
+    });
+
+
+    </script>
+
+
+</body>
+
+</html>
+
