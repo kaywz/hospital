@@ -2,60 +2,68 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 
-// Render mounts the persistent disk at RENDER_DISK_PATH. Keep the existing
-// JSON database on that disk so it survives restarts and new deployments.
+// Render's persistent disk keeps the complete hospital session database across
+// web-service restarts and deployments while the disk remains attached.
 const diskPath = process.env.RENDER_DISK_PATH;
-
 if (diskPath) {
   const appDatabasePath = path.join(__dirname, "db.json");
   const persistentDatabasePath = path.join(diskPath, "db.json");
-
   fs.mkdirSync(diskPath, { recursive: true });
 
-  // On first deploy, initialize the disk with the database bundled in the repo.
   if (!fs.existsSync(persistentDatabasePath)) {
     if (fs.existsSync(appDatabasePath)) {
       fs.copyFileSync(appDatabasePath, persistentDatabasePath);
     } else {
-      fs.writeFileSync(
-        persistentDatabasePath,
-        JSON.stringify({
-          usuarios: [],
-          pacientes: [],
-          triagens: [],
-          consultas: [],
-          estoque: [],
-          historicoEntradas: []
-        }, null, 2)
-      );
+      fs.writeFileSync(persistentDatabasePath, JSON.stringify({
+        usuarios: [], pacientes: [], triagens: [], consultas: [],
+        estoque: [], historicoEntradas: []
+      }, null, 2));
     }
   }
 
-  // The current server reads and writes backend/db.json. Point that path at
-  // Render's persistent disk without changing the existing API routes.
-  if (fs.existsSync(appDatabasePath)) {
-    fs.unlinkSync(appDatabasePath);
-  }
+  if (fs.existsSync(appDatabasePath)) fs.unlinkSync(appDatabasePath);
   fs.symlinkSync(persistentDatabasePath, appDatabasePath);
 }
 
-// Add the shared visual theme to every HTML page served by Express static.
-// This keeps page-specific scripts and markup untouched while ensuring all
-// screens (including the login) use the same accessible blue design.
+// Override just the patient-flow routes before server.js registers its legacy
+// handlers. All data is written to the same persistent db.json file.
+const createWorkflowHandlers = require("./workflow-routes");
+const workflow = createWorkflowHandlers(path.join(__dirname, "db.json"));
+const workflowRoutes = {
+  get: {
+    "/atendimento": workflow.listForTriage,
+    "/triagens": workflow.listForDoctor
+  },
+  post: {
+    "/atendimento": workflow.createAtendimento,
+    "/triagem": workflow.saveTriagem,
+    "/liberar": workflow.discharge
+  },
+  delete: {
+    "/atendimento/:id": workflow.deleteAtendimento
+  }
+};
+
+for (const method of ["get", "post", "delete"]) {
+  const original = express.application[method];
+  express.application[method] = function (route, ...handlers) {
+    const replacement = workflowRoutes[method] && workflowRoutes[method][route];
+    return original.call(this, route, ...(replacement ? [replacement] : handlers));
+  };
+}
+
+// Keep the shared stylesheet and make browser requests same-origin on Render.
+// This also adds a light refresh of the medical queue so new triages show up.
 const originalStatic = express.static;
 express.static = function (root, options) {
   const serveStatic = originalStatic.call(this, root, options);
-
-  return function serveStaticWithTheme(req, res, next) {
+  return function serveStaticWithHospitalSession(req, res, next) {
     if (req.method !== "GET" || !/\.html?$/i.test(req.path)) {
       return serveStatic(req, res, next);
     }
 
-    // Static middleware may otherwise answer 304 with an old HTML body that
-    // predates the injected stylesheet link.
     delete req.headers["if-none-match"];
     delete req.headers["if-modified-since"];
-
     const originalWrite = res.write;
     const originalEnd = res.end;
     const chunks = [];
@@ -70,32 +78,44 @@ express.static = function (root, options) {
     };
 
     res.end = function (chunk, encoding, callback) {
-      if (typeof chunk === "function") {
-        callback = chunk;
-        chunk = undefined;
-      } else if (typeof encoding === "function") {
-        callback = encoding;
-        encoding = undefined;
-      }
-
+      if (typeof chunk === "function") { callback = chunk; chunk = undefined; }
+      else if (typeof encoding === "function") { callback = encoding; encoding = undefined; }
       if (chunk !== undefined && chunk !== null) {
         chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === "string" ? encoding : undefined));
       }
 
-      const html = Buffer.concat(chunks).toString("utf8");
+      let html = Buffer.concat(chunks).toString("utf8");
+      html = html
+        .replaceAll("http://localhost:3000/triagem", "/triagem")
+        .replaceAll("http://localhost:3000/atendimento", "/atendimento")
+        .replaceAll("http://localhost:3000/tv/chamada", "/tv/chamada");
+
       const stylesheet = '<link rel="stylesheet" href="/css/sistema.css?v=1">';
-      const themedHtml = /<\/head\s*>/i.test(html)
-        ? html.replace(/<\/head\s*>/i, `${stylesheet}</head>`)
-        : `${stylesheet}${html}`;
+      if (!html.includes("/css/sistema.css")) {
+        html = /<\/head\s*>/i.test(html)
+          ? html.replace(/<\/head\s*>/i, `${stylesheet}</head>`)
+          : `${stylesheet}${html}`;
+      }
+
+      if (path.basename(req.path).toLowerCase() === "medico.html") {
+        const refresh = `<script>
+          window.setInterval(() => {
+            if (typeof carregar === "function" &&
+                (typeof triagemSelecionadaId === "undefined" || triagemSelecionadaId === null)) {
+              carregar();
+            }
+          }, 10000);
+        </script>`;
+        html = html.replace(/<\/body\s*>/i, `${refresh}</body>`);
+      }
 
       res.write = originalWrite;
       res.end = originalEnd;
       res.removeHeader("Content-Length");
       res.removeHeader("ETag");
       res.removeHeader("Content-MD5");
-      res.statusCode = res.statusCode === 200 ? 200 : res.statusCode;
       res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return originalEnd.call(res, themedHtml, callback);
+      return originalEnd.call(res, html, callback);
     };
 
     return serveStatic(req, res, next);
