@@ -60,7 +60,7 @@ select:focus-visible, textarea:focus-visible {
 .story::after { background: rgba(255,255,255,.08) !important; }
 .brand-mark { background: #fff !important; border-color: rgba(255,255,255,.8) !important; }
 .brand-mark::before, .brand-mark::after { background: var(--hospital-blue-bright) !important; }
-.brand-caption, .story-copy p, .story-note, .story-footer { color: rgba(255,255,255,.82) !important; }
+.brand-caption, .story-copy p, .story-note, .story-footer { color: rgba(255,255,255,.9) !important; }
 .status-dot { background: #45dfa2 !important; }
 .eyebrow { color: #fff !important; }
 .access { background: var(--hospital-page); }
@@ -74,7 +74,7 @@ select:focus-visible, textarea:focus-visible {
 }
 .panel-kicker { color: var(--hospital-blue-bright) !important; }
 .panel h1 { color: var(--hospital-ink); font-family: Arial, Helvetica, sans-serif !important; font-weight: 750 !important; letter-spacing: -.035em !important; }
-.panel-intro { color: var(--hospital-muted) !important; }
+.panel-intro { color: #52647e !important; }
 .field label { color: #293650; font-size: 15px !important; }
 .input-wrap input {
   min-height: 62px;
@@ -83,7 +83,7 @@ select:focus-visible, textarea:focus-visible {
   border: 1px solid var(--hospital-line) !important;
   border-radius: 13px !important;
 }
-.input-wrap input::placeholder { color: #91a0b7 !important; }
+.input-wrap input::placeholder { color: #71819a !important; }
 .input-wrap input:focus { border-color: var(--hospital-blue-bright) !important; box-shadow: 0 0 0 4px rgba(53,100,223,.12) !important; }
 .reveal { color: var(--hospital-muted) !important; }
 .reveal:hover { background: var(--hospital-blue-soft) !important; }
@@ -98,8 +98,8 @@ select:focus-visible, textarea:focus-visible {
 .arrow { color: #fff !important; }
 .trust { border-color: #e7ebf2 !important; }
 .trust-icon { color: var(--hospital-blue-bright) !important; background: var(--hospital-blue-soft) !important; }
-.trust p, .secure { color: var(--hospital-muted) !important; }
-.copyright { color: #8190a8 !important; }
+.trust p, .secure { color: #52647e !important; }
+.copyright { color: #63748f !important; }
 .error { color: #8b2834 !important; background: #fff0f1 !important; border-color: #f2c9ce !important; }
 
 /* Shared style for all operational pages. */
@@ -121,8 +121,8 @@ select:focus-visible, textarea:focus-visible {
   border-radius: 12px;
 }
 .hospital-logo h1, .nav-brand h1, .identity strong { color: var(--hospital-ink) !important; }
-.hospital-logo span, .nav-brand span, .identity small, .status { color: var(--hospital-muted) !important; }
-.status::before, .status-dot { background-color: #27a66a; }
+.hospital-logo span, .nav-brand span, .identity small, .status { color: #52647e !important; }
+.status::before, .status-dot { background-color: #18804e; }
 .container, main, .workspace {
   width: min(calc(100% - 40px), 1360px);
   max-width: 1360px;
@@ -130,7 +130,7 @@ select:focus-visible, textarea:focus-visible {
 }
 .page-title, .page-heading, .heading { margin-bottom: 25px; }
 .page-title h2, .page-heading h2, h1, h2, h3 { color: var(--hospital-ink); }
-.page-title p, .page-heading p, .heading p:last-child { color: var(--hospital-muted); }
+.page-title p, .page-heading p, .heading p:last-child { color: #52647e; }
 .section-label, .eyebrow { color: var(--hospital-blue) !important; }
 .card, .consulta-card, .panel, .surface, .stat-card, .pacientes-fila, .triagem-card,
 .ficha-section, .modal-box, .queue-head, .form-section {
@@ -148,10 +148,10 @@ input, select, textarea, .form-control, .search-input,
 .field input, .field select, .field textarea {
   color: var(--hospital-ink);
   background: #fff;
-  border: 1px solid #d5deeb;
+  border: 1px solid #c6d2e1;
   border-radius: 10px;
 }
-input::placeholder, textarea::placeholder { color: #8796ad; }
+input::placeholder, textarea::placeholder { color: #71819a; opacity: 1; }
 input:focus, select:focus, textarea:focus, .form-control:focus, .search-input:focus {
   border-color: var(--hospital-blue-bright);
   box-shadow: 0 0 0 4px rgba(53,100,223,.12);
@@ -192,22 +192,42 @@ button:not(.reveal):not(.tab-btn):not(.chip):not(.button-secondary):hover,
   border-color: #b9c9ed;
 }
 .tab-btn.active, .chip.active { color: #fff; background: var(--hospital-blue-bright); border-color: var(--hospital-blue-bright); }
-.estoque-table th { color: #51627d; background: #f4f6fa; border-color: var(--hospital-line); }
-.estoque-table td { color: var(--hospital-ink); border-color: #e9edf3; }
-.estoque-table tr:hover td { background: #f7f9fd; }
+.estoque-table th { color: #3e526d; background: #f1f5fa; border-color: var(--hospital-line); }
+.estoque-table td { color: var(--hospital-ink); border-color: #e3e9f1; }
+.estoque-table tr:hover td { background: #f2f6fc; }
 .stat-label, .hist-sub, .ficha-field dt, .queue-head p, .form-head p,
-.ficha-header p, .consulta-header p { color: var(--hospital-muted); }
+.ficha-header p, .consulta-header p { color: #52647e; }
 .stat-value, .med-name, .hist-med, .ficha-field dd, .card p { color: var(--hospital-ink); }
 .doctor-status, .user-pill, .user-sector, .count, .consulta-icon {
   color: var(--hospital-blue-dark);
   background: var(--hospital-blue-soft);
   border-color: #d7e2fb;
 }
-.vermelho, .stock-critical, .risk-badge.vermelho { color: #9c2632; background: #fff0f1; }
-.amarelo, .stock-low, .risk-badge.amarelo { color: #79550b; background: #fff6dc; }
-.verde, .stock-ok, .risk-badge.verde { color: #216247; background: #e6f5eb; }
-.alerta-estoque { color: #79550b; background: #fff6dc; border-color: #ead99e; }
-footer, .footer { color: var(--hospital-muted); border-color: var(--hospital-line); }
+.vermelho, .stock-critical, .risk-badge.vermelho { color: #8e1e2b; background: #ffe6e8; }
+.amarelo, .stock-low, .risk-badge.amarelo { color: #674600; background: #fff0bd; }
+.verde, .stock-ok, .risk-badge.verde { color: #18583c; background: #ddf3e5; }
+.alerta-estoque { color: #674600; background: #fff0bd; border-color: #d8c16d; }
+footer, .footer { color: #52647e; border-color: var(--hospital-line); }
+
+/* TV display: high-contrast palette designed to be readable from a distance. */
+body:has(.tv-container) {
+  color: #10263e !important;
+  background: #edf4fb !important;
+}
+.tv-container .box { background-color: #fff !important; border-color: #b8c9dc !important; }
+.tv-container .local-box { background: #fff !important; border-top-color: #075d9b !important; }
+.tv-container .history-box { background: #fff !important; }
+.tv-container .patient-box { background: #f7fffb !important; border-color: #168253 !important; }
+.tv-container .logo-box { color: #fff !important; background: #073d66 !important; }
+.tv-container .box-title, .tv-container .local-type { color: #334b66 !important; }
+.tv-container .local-number { color: #064f88 !important; }
+.tv-container .patient-name { color: #0b2f4b !important; }
+.tv-container .patient-caption { color: #087c50 !important; }
+.tv-container #history-list li { color: #16324f !important; background: #eef5fd !important; border-color: #b7c9dc !important; border-left-color: #2678b8 !important; }
+.tv-container #history-list li.empty { color: #435873 !important; background: #f7f9fc !important; border: 2px dashed #aebed0 !important; }
+.tv-container .logo-sub { color: #e6f0ff !important; }
+.connection { color: #314862 !important; background: #fff !important; border-color: #bdccdb !important; }
+.back-button { color: #064c80 !important; background: #fff !important; border-color: #aebed0 !important; }
 
 @media (max-width: 820px) {
   .shell { grid-template-columns: 1fr !important; }
