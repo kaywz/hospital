@@ -38,6 +38,18 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/estoque",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/estoque/historico",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/estoque/:id",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/(.*)",
       "destination": "/frontend/$1"
     }
