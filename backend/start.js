@@ -88,7 +88,8 @@ express.static = function (root, options) {
       html = html
         .replaceAll("http://localhost:3000/triagem", "/triagem")
         .replaceAll("http://localhost:3000/atendimento", "/atendimento")
-        .replaceAll("http://localhost:3000/tv/chamada", "/tv/chamada");
+        .replaceAll("http://localhost:3000/tv/chamada", "/tv/chamada")
+        .replaceAll("http://localhost:3000/usuarios", "/usuarios");
 
       const stylesheet = '<link rel="stylesheet" href="/css/sistema.css?v=1">';
       if (!html.includes("/css/sistema.css")) {
